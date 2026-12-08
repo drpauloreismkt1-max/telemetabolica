@@ -1,0 +1,2643 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0f766e">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<title>Teleconsulta</title>
+<meta name="robots" content="noindex,nofollow,noarchive">
+<meta name="referrer" content="no-referrer">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.min.js"></script>
+<style>
+:root{
+  --bg:#f3f6f5;--surface:#fff;--surface-2:#f7faf9;--ink:#13201c;--muted:#5c6b66;--line:#dde5e2;
+  --accent:#0f766e;--accent-ink:#fff;--accent-soft:#e1f1ee;--warn:#b45309;--warn-soft:#fdf3e2;
+  --danger:#c62828;--danger-soft:#fdecea;--stage:#0b1311;--tile:#16211e;--radius:14px;
+  --shadow:0 1px 2px rgba(16,32,28,.06),0 8px 24px rgba(16,32,28,.06);
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#0c1311;--surface:#141e1b;--surface-2:#18241f;--ink:#e5eeeb;--muted:#93a39e;--line:#26332f;
+  --accent:#2dd4bf;--accent-ink:#04201c;--accent-soft:#123029;--warn:#f0b35a;--warn-soft:#2c2414;
+  --danger:#f87171;--danger-soft:#2d1717;--stage:#070c0b;--tile:#1a2622;--shadow:none;}}
+:root[data-theme="dark"]{
+  --bg:#0c1311;--surface:#141e1b;--surface-2:#18241f;--ink:#e5eeeb;--muted:#93a39e;--line:#26332f;
+  --accent:#2dd4bf;--accent-ink:#04201c;--accent-soft:#123029;--warn:#f0b35a;--warn-soft:#2c2414;
+  --danger:#f87171;--danger-soft:#2d1717;--stage:#070c0b;--tile:#1a2622;--shadow:none;}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Figtree,system-ui,-apple-system,"Segoe UI",sans-serif;-webkit-font-smoothing:antialiased}
+button,input{font:inherit;color:inherit}
+[hidden]{display:none!important}
+h1,h2,h3{margin:0;line-height:1.2}
+h1{font-size:24px;font-weight:700;letter-spacing:-.01em}
+h2{font-size:13px;font-weight:600;text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}
+p{margin:0}
+.muted{color:var(--muted)}
+.small{font-size:13px}
+a{color:var(--accent)}
+
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:1px solid var(--line);background:var(--surface);border-radius:10px;padding:9px 14px;cursor:pointer;font-weight:600;text-decoration:none;color:var(--ink);white-space:nowrap}
+.btn:hover{background:var(--surface-2)}
+.btn.primary{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.btn.primary:hover{filter:brightness(1.06)}
+.btn.danger{color:var(--danger);border-color:var(--danger-soft);background:var(--danger-soft)}
+.btn.sm{padding:6px 10px;font-size:13px;border-radius:8px}
+.btn.block{width:100%;padding:12px}
+.btn:disabled{opacity:.5;cursor:default}
+.field{display:flex;flex-direction:column;gap:6px;margin-bottom:14px}
+.field label{font-size:13px;font-weight:600}
+.input{width:100%;border:1px solid var(--line);background:var(--surface);border-radius:10px;padding:11px 12px;outline:none}
+.input:focus{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
+.seg{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;background:var(--surface-2);border:1px solid var(--line);border-radius:10px;padding:4px}
+.seg label{position:relative;cursor:pointer}
+.seg input{position:absolute;opacity:0;pointer-events:none}
+.seg span{display:block;text-align:center;padding:8px 4px;border-radius:7px;font-size:14px;font-weight:600;color:var(--muted)}
+.seg input:checked+span{background:var(--surface);color:var(--accent);box-shadow:0 1px 3px rgba(0,0,0,.12)}
+.seg input:focus-visible+span{outline:2px solid var(--accent)}
+.check{display:flex;gap:10px;align-items:flex-start;font-size:13px;color:var(--muted);margin-bottom:16px}
+.check input{margin-top:3px;accent-color:var(--accent)}
+
+/* Centered card screens */
+.center{min-height:100%;display:flex;align-items:center;justify-content:center;padding:24px 16px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:18px;box-shadow:var(--shadow);padding:28px;width:100%;max-width:440px}
+.brand{display:flex;align-items:center;gap:10px;margin-bottom:22px;color:var(--accent);font-weight:700}
+.brand .dot{width:30px;height:30px;border-radius:9px;background:var(--accent);color:var(--accent-ink);display:grid;place-items:center}
+.card h1{margin-bottom:6px}
+.card .lead{color:var(--muted);margin-bottom:22px}
+
+/* Waiting room */
+.wait{max-width:560px}
+.preview{position:relative;aspect-ratio:16/10;background:var(--tile);border-radius:14px;overflow:hidden;margin:18px 0 12px}
+.preview video{width:100%;height:100%;object-fit:cover;transform:scaleX(-1)}
+.preview .tile-avatar{position:absolute;inset:0;display:none;place-items:center;font-size:40px;font-weight:700;color:#cfe3dd}
+.preview.cam-off .tile-avatar{display:grid}
+.preview.cam-off video{visibility:hidden}
+.preview-ctl{position:absolute;bottom:10px;left:50%;transform:translateX(-50%);display:flex;gap:8px}
+.status{display:flex;align-items:center;gap:10px;padding:12px 14px;border-radius:12px;background:var(--accent-soft);font-size:14px}
+.status.warn{background:var(--warn-soft)}
+.pulse{width:10px;height:10px;border-radius:50%;background:var(--accent);flex:none;animation:pulse 1.6s infinite}
+.status.warn .pulse{background:var(--warn)}
+@keyframes pulse{0%{box-shadow:0 0 0 0 color-mix(in srgb,var(--accent) 60%,transparent)}70%{box-shadow:0 0 0 10px transparent}100%{box-shadow:0 0 0 0 transparent}}
+
+/* Doctor layout */
+.app{display:grid;grid-template-columns:340px 1fr;height:100%}
+.side{border-right:1px solid var(--line);background:var(--surface);overflow-y:auto;padding:20px 18px 40px;display:flex;flex-direction:column;gap:22px}
+.side-head{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.online{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:600;color:var(--muted)}
+.online i{width:8px;height:8px;border-radius:50%;background:var(--muted)}
+.online.on i{background:#22c55e}
+.online.on{color:var(--ink)}
+.sec{display:flex;flex-direction:column;gap:10px}
+.linkbox{display:flex;gap:6px}
+.linkbox .input{font-size:12px;padding:8px 10px;color:var(--muted)}
+.row{display:flex;gap:8px;flex-wrap:wrap}
+.list{display:flex;flex-direction:column;gap:8px}
+.item{border:1px solid var(--line);border-radius:12px;padding:10px 12px;display:flex;align-items:center;gap:10px;background:var(--surface-2)}
+.item.waiting{border-color:var(--accent);background:var(--accent-soft)}
+.item .meta{flex:1;min-width:0}
+.item .meta b{display:block;overflow-wrap:anywhere}
+.item .meta span{font-size:12px;color:var(--muted);display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tag{font-size:11px;font-weight:700;padding:2px 7px;border-radius:99px;background:var(--surface);border:1px solid var(--line);color:var(--muted)}
+.warnbox{background:var(--warn-soft);border:1px solid color-mix(in srgb,var(--warn) 45%,transparent);border-radius:12px;padding:12px 14px;font-size:13px;display:flex;flex-direction:column;gap:6px}
+.warnbox b{color:var(--ink)}
+.btn.disabled{opacity:.45;pointer-events:none}
+.consult{border:1px solid var(--line);border-radius:12px;padding:12px;display:flex;flex-direction:column;gap:8px;background:var(--surface-2)}
+.consult.live{border-color:var(--accent)}
+.consult-head{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.consult-head b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.consult .sub{font-size:12px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.05em;margin-top:2px}
+.consult .linkbox .input{background:var(--surface)}
+.empty{font-size:13px;color:var(--muted);padding:14px;border:1px dashed var(--line);border-radius:12px;text-align:center}
+details{border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+details summary{cursor:pointer;font-weight:600;font-size:14px;list-style:none;display:flex;align-items:center;gap:8px}
+details summary::-webkit-details-marker{display:none}
+details summary::after{content:'';margin-left:auto;width:8px;height:8px;border-right:2px solid var(--muted);border-bottom:2px solid var(--muted);transform:rotate(45deg);transition:transform .15s}
+details[open] summary::after{transform:rotate(-135deg)}
+details[open] summary{margin-bottom:12px}
+details.acc[open]{display:flex;flex-direction:column;gap:10px}
+details.acc[open] summary{margin-bottom:2px}
+.count{display:inline-grid;place-items:center;min-width:20px;height:20px;padding:0 6px;border-radius:99px;background:var(--accent);color:var(--accent-ink);font-size:11px;font-weight:700;letter-spacing:0}
+.btn.wrap{white-space:normal;text-align:left}
+.linkbtn{border:0;background:none;color:var(--muted);font-size:12px;cursor:pointer;text-decoration:underline;padding:0}
+.checklist{border:1px solid color-mix(in srgb,var(--warn) 40%,transparent);background:var(--warn-soft);border-radius:12px;padding:12px 14px;display:flex;flex-direction:column;gap:8px}
+.ck-head{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:14px}
+.ck-list{display:flex;flex-direction:column;gap:6px}
+.ck-item{display:flex;gap:8px;align-items:flex-start;font-size:13px;text-align:left;background:none;border:0;padding:0;cursor:pointer;color:var(--ink)}
+.ck-item i{flex:none;width:18px;height:18px;border-radius:50%;border:2px solid var(--warn);display:grid;place-items:center;font-style:normal;font-size:11px;margin-top:1px}
+.ck-item.done{color:var(--muted);cursor:default}
+.ck-item.done i{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.ck-item span u{text-decoration-color:color-mix(in srgb,var(--ink) 40%,transparent)}
+.hist{font-size:13px;display:flex;flex-direction:column;gap:6px;max-height:220px;overflow:auto}
+.hist div{display:flex;justify-content:space-between;gap:8px;border-bottom:1px solid var(--line);padding-bottom:6px}
+.hist span{color:var(--muted);white-space:nowrap}
+.main{position:relative;min-width:0;background:var(--stage);display:flex}
+.idle{margin:auto;text-align:center;color:#c9d8d3;padding:24px;max-width:560px;width:100%}
+.idle h1{color:#fff;margin-bottom:10px}
+.idle p{margin-bottom:20px;color:#9fb2ac}
+.steps{list-style:none;counter-reset:s;padding:0;margin:0 auto 26px;display:flex;flex-direction:column;gap:10px;text-align:left;max-width:360px}
+.steps li{counter-increment:s;display:flex;gap:12px;align-items:center;color:#c9d8d3;font-size:15px}
+.steps li::before{content:counter(s);flex:none;width:28px;height:28px;border-radius:50%;background:#1d2b27;color:#7fe0d1;display:grid;place-items:center;font-weight:700}
+.steps b{color:#fff}
+.idle-actions{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+.idle .btn{background:#1d2b27;border-color:#28403a;color:#fff}
+.idle .btn:hover{background:#28403a}
+.idle .btn.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.big-list{display:flex;flex-direction:column;gap:12px;margin:18px 0 26px;text-align:left}
+.big{display:flex;align-items:center;gap:14px;background:#14211d;border:1px solid #2b4a42;border-radius:16px;padding:16px 18px;animation:tin .25s ease-out}
+.big .av{flex:none;width:48px;height:48px;border-radius:50%;background:#24413a;color:#d7ece6;display:grid;place-items:center;font-weight:700;font-size:18px}
+.big .meta{flex:1;min-width:0}
+.big .meta b{display:block;color:#fff;font-size:17px;overflow-wrap:anywhere}
+.big .meta span{display:block;color:#9fb2ac;font-size:13px;margin-top:2px}
+.big .btn{padding:12px 20px;font-size:15px}
+.big.stuck{border-color:#7a5a1e;background:#221c10}
+.big.stuck .av{background:#5a4214;color:#f0b35a}
+.item.stuck{border-color:var(--warn);background:var(--warn-soft)}
+.item.stuck .meta b,.item.stuck .meta span{white-space:normal}
+@media (max-width:560px){.big{flex-wrap:wrap}.big .btn.primary{flex:1}}
+
+/* Call */
+#call{position:relative;flex:1;display:flex;flex-direction:column;background:var(--stage);color:#fff;min-height:0;height:100%}
+.full #call{position:fixed;inset:0}
+#rec-banner{position:absolute;top:12px;left:50%;transform:translateX(-50%);z-index:5;background:rgba(198,40,40,.92);color:#fff;font-size:13px;font-weight:600;padding:6px 12px;border-radius:99px;display:flex;gap:8px;align-items:center;white-space:nowrap}
+#rec-banner i{width:8px;height:8px;border-radius:50%;background:#fff;animation:blink 1s infinite}
+@keyframes blink{50%{opacity:.2}}
+.call-body{flex:1;display:flex;gap:10px;padding:10px;min-height:0}
+#tiles{flex:1;display:grid;gap:10px;grid-template-columns:repeat(var(--cols,1),1fr);grid-auto-rows:1fr;min-height:0;position:relative}
+.tile{position:relative;background:var(--tile);border-radius:var(--radius);overflow:hidden;min-height:0}
+.tile video{width:100%;height:100%;object-fit:cover;display:block;background:#000}
+.tile.local:not(.screen) video{transform:scaleX(-1)}
+.tile.screen video{object-fit:contain}
+.tile-label{position:absolute;left:10px;bottom:10px;background:rgba(0,0,0,.55);padding:3px 9px;border-radius:8px;font-size:13px;font-weight:600;display:flex;gap:6px;align-items:center;max-width:calc(100% - 20px);overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.tile-label svg{width:14px;height:14px;flex:none;color:#ff8a80}
+.tile .tile-avatar{position:absolute;inset:0;display:none;place-items:center}
+.tile .tile-avatar span{width:84px;height:84px;border-radius:50%;background:#24413a;color:#d7ece6;display:grid;place-items:center;font-size:30px;font-weight:700}
+.tile.cam-off .tile-avatar{display:grid}
+.tile.cam-off video{visibility:hidden}
+/* picture-in-picture for 1:1 */
+/* Spotlight: a shared screen fills the main area, people shrink to a side column */
+.has-spot #tiles{grid-template-columns:minmax(0,1fr) 220px;grid-template-rows:repeat(var(--k,4),minmax(0,1fr));grid-auto-rows:minmax(0,1fr)}
+.has-spot #tiles .tile.featured{grid-column:1;grid-row:1 / -1;background:#000;box-shadow:0 0 0 2px var(--accent)}
+.has-spot #tiles .tile:not(.featured){grid-column:2}
+.has-spot #tiles .tile:not(.featured) .tile-label,.has-stage #tiles .tile-label{font-size:11px;left:6px;bottom:6px;padding:2px 7px}
+.has-spot #tiles .tile:not(.featured) .tile-avatar span,.has-stage #tiles .tile-avatar span{width:44px;height:44px;font-size:16px}
+#tiles.pip{display:block}
+#tiles.pip .tile{position:absolute;inset:0}
+#tiles.pip .tile.local{inset:auto 14px 14px auto;width:min(26%,220px);aspect-ratio:3/4;height:auto;z-index:2;border:2px solid rgba(255,255,255,.25);box-shadow:0 6px 20px rgba(0,0,0,.4)}
+@media (min-aspect-ratio:1/1){#tiles.pip .tile.local{aspect-ratio:16/10}}
+/* Stage */
+#stage{flex:1;display:flex;flex-direction:column;background:#000;border-radius:var(--radius);overflow:hidden;min-width:0;min-height:0}
+.has-stage #tiles{flex:0 0 220px;grid-template-columns:1fr;grid-auto-rows:minmax(0,124px);align-content:start;overflow:auto;display:grid}
+.has-stage #tiles .tile{position:relative;inset:auto;width:auto;aspect-ratio:auto;border:0;box-shadow:none}
+.stage-head{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 10px;background:#0f1a17;font-size:13px}
+.stage-title{min-width:0;display:flex;flex-direction:column}
+.stage-title b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.stage-title span{color:#9fb2ac;font-size:12px}
+.stage-actions{display:flex;gap:6px;align-items:center;flex:none}
+.sbtn{background:#1d2b27;border:0;color:#fff;border-radius:8px;padding:6px 10px;font-size:13px;font-weight:600;cursor:pointer;text-decoration:none}
+.sbtn:hover{background:#28403a}
+#pdf-nav{display:flex;align-items:center;gap:6px}
+#stage-media{flex:1;display:grid;place-items:center;overflow:auto;min-height:0;padding:8px}
+#stage-media img,#stage-media video{max-width:100%;max-height:100%;object-fit:contain}
+#stage-media canvas{background:#fff;box-shadow:0 4px 20px rgba(0,0,0,.4)}
+.stage-other{text-align:center;color:#c9d8d3}
+/* Controls */
+.controls{display:flex;justify-content:center;gap:8px;padding:10px 12px calc(12px + env(safe-area-inset-bottom));background:#0d1714;flex-wrap:wrap}
+.ctl{position:relative;display:flex;flex-direction:column;align-items:center;gap:3px;border:0;background:#1d2b27;color:#fff;border-radius:12px;padding:9px 12px;min-width:64px;cursor:pointer;font-size:11px;font-weight:600}
+.ctl:hover{background:#28403a}
+.ctl svg{width:22px;height:22px}
+.ctl.off{background:#3a2020;color:#ff9b93}
+.ctl.on{background:var(--accent);color:var(--accent-ink)}
+.ctl.rec-on{background:#c62828;color:#fff}
+.ctl.end{background:#c62828}
+.ctl.end:hover{background:#d84040}
+.ctl .badge{position:absolute;top:2px;right:6px;background:#f59e0b;color:#111;border-radius:99px;font-size:11px;min-width:18px;height:18px;display:grid;place-items:center;padding:0 5px}
+.only-mobile{display:none!important}
+
+/* Recording studio */
+.studio{position:fixed;inset:0;z-index:40;background:var(--stage);color:#fff;display:flex;flex-direction:column;padding-top:env(safe-area-inset-top)}
+.st-head{display:flex;justify-content:space-between;align-items:center;padding:12px 16px;background:#0d1714;font-size:16px}
+.st-body{flex:1;display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:14px;padding:14px;min-height:0}
+.st-preview{position:relative;background:#000;border-radius:var(--radius);overflow:hidden;display:grid;place-items:center;min-height:0}
+.st-preview video,.st-preview canvas{max-width:100%;max-height:100%;width:100%;height:100%;object-fit:contain}
+.st-preview video.mirror{transform:scaleX(-1)}
+.st-empty{position:absolute;inset:0;display:grid;place-items:center;text-align:center;padding:24px;color:#9fb2ac;font-size:15px}
+.st-count{position:absolute;inset:0;display:grid;place-items:center;font-size:120px;font-weight:700;background:rgba(0,0,0,.45)}
+.st-recbadge{position:absolute;top:12px;left:12px;background:#c62828;border-radius:99px;padding:5px 12px;font-weight:700;font-size:14px;display:flex;align-items:center;gap:8px}
+.st-recbadge i{width:9px;height:9px;border-radius:50%;background:#fff;animation:blink 1s infinite}
+.st-recbadge.paused{background:#6b7280}.st-recbadge.paused i{animation:none}
+.st-side{display:flex;flex-direction:column;gap:14px;overflow-y:auto;min-height:0}
+.seg.dark{background:#1d2b27;border-color:#28403a;grid-template-columns:repeat(2,1fr)}
+.seg.dark span{color:#9fb2ac}
+.seg.dark input:checked+span{background:var(--accent);color:var(--accent-ink)}
+.st-hint{font-size:13px;color:#b6c7c1;line-height:1.5;margin:0}
+.st-opts{display:flex;flex-direction:column;gap:10px}
+.st-check{display:flex;gap:10px;align-items:center;font-size:14px;cursor:pointer}
+.st-check input{width:18px;height:18px;accent-color:var(--accent)}
+.st-meter{height:8px;background:#1d2b27;border-radius:99px;overflow:hidden}
+.st-meter i{display:block;height:100%;width:0;background:#22c55e;transition:width .08s linear}
+.st-sel{width:100%;background:#1d2b27;color:#fff;border:1px solid #28403a;border-radius:8px;padding:8px;font-size:13px;margin-top:8px}
+.st-nav{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:13px}
+.st-actions .btn{font-size:16px}
+#st-result{background:#0f1a17;border-radius:12px;padding:12px;display:flex;flex-direction:column;gap:10px}
+#st-result video{width:100%;border-radius:8px;background:#000;max-height:240px}
+@media (max-width:900px){
+  .st-body{grid-template-columns:1fr;grid-template-rows:minmax(220px,46vh) auto;overflow-y:auto}
+  .st-side{overflow:visible}
+}
+/* PIN lock */
+.lockscreen{position:fixed;inset:0;z-index:55;background:var(--bg);display:flex;align-items:center;justify-content:center;padding:24px 16px;overflow:auto}
+.input.pin{font-size:22px;letter-spacing:.3em;text-align:center}
+.input.pin::placeholder{font-size:14px;letter-spacing:normal}
+.sub-h{font-size:13px;font-weight:700;margin:18px 0 8px;padding-top:14px;border-top:1px solid var(--line)}
+/* Toast */
+#toasts{position:fixed;left:50%;bottom:96px;transform:translateX(-50%);z-index:50;display:flex;flex-direction:column;gap:8px;align-items:center;pointer-events:none;width:calc(100% - 32px);max-width:460px}
+.toast{background:#13201c;color:#fff;padding:10px 14px;border-radius:12px;font-size:14px;box-shadow:0 8px 24px rgba(0,0,0,.25);animation:tin .2s ease-out;text-align:center}
+.toast.alert{background:var(--accent);color:var(--accent-ink);font-weight:600}
+@keyframes tin{from{opacity:0;transform:translateY(8px)}}
+
+@media (max-width:900px){
+  .app{grid-template-columns:1fr;grid-template-rows:auto 1fr;height:auto;min-height:100%}
+  .side{border-right:0;border-bottom:1px solid var(--line)}
+  .main{min-height:60vh}
+  body.in-call .app{display:block}
+  body.in-call .main{position:fixed;inset:0;z-index:10}
+  body.in-call .side{position:fixed;inset:0;z-index:30;transform:translateX(-100%);transition:transform .2s;padding-top:calc(20px + env(safe-area-inset-top))}
+  body.in-call.drawer .side{transform:none}
+  .only-mobile{display:flex!important}
+  #drawer-close{display:none!important}
+  body.in-call #drawer-close{display:inline-flex!important}
+  .ctl{min-width:52px;padding:8px 9px}
+  .ctl span{font-size:10px;max-width:58px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .has-stage .call-body{flex-direction:column}
+  .has-spot #tiles{grid-template-columns:repeat(var(--k,3),minmax(0,1fr));grid-template-rows:minmax(0,1fr) 96px}
+  .has-spot #tiles .tile.featured{grid-column:1 / -1;grid-row:1}
+  .has-spot #tiles .tile:not(.featured){grid-column:auto;grid-row:2}
+  .has-stage #tiles{flex:0 0 96px;grid-auto-flow:column;grid-template-columns:none;grid-auto-columns:128px;grid-auto-rows:1fr;overflow-x:auto}
+  .card{padding:22px}
+}
+</style>
+</head>
+<body>
+
+<!-- ============ Site opened without a consultation link ============ -->
+<div id="s-landing" class="center" hidden>
+  <div class="card" style="text-align:center">
+    <div class="brand" style="justify-content:center"><div class="dot">+</div>Teleconsulta</div>
+    <h1>Acesso somente por link</h1>
+    <p class="muted" style="margin-top:10px">As teleconsultas são acessadas exclusivamente pelo link pessoal enviado pelo seu médico, por WhatsApp ou e-mail.</p>
+    <p class="muted" style="margin-top:10px">Abra a mensagem que você recebeu e toque no link. Se não encontrar, peça um novo link ao consultório.</p>
+    <p style="margin-top:22px"><a class="linkbtn" id="owner-entry" href="?painel">Acesso do médico</a></p>
+  </div>
+</div>
+
+<!-- ============ DOCTOR: first-time setup ============ -->
+<div id="s-setup" class="center" hidden>
+  <form class="card" id="setup-form">
+    <div class="brand"><div class="dot">+</div>Teleconsulta</div>
+    <h1>Entrar no painel</h1>
+    <div class="warnbox" style="margin-bottom:18px">
+      <b>Já tem sua sala em outro aparelho ou no endereço antigo do site?</b>
+      <p>Não crie uma sala nova. No aparelho onde o painel já abre, vá em <b>Configurações → Usar em outro aparelho → Gerar link de transferência</b>, copie o link e cole aqui:</p>
+      <div class="linkbox"><input class="input" id="su-xfer" placeholder="Cole aqui o link de transferência" autocomplete="off"><button class="btn sm primary" id="su-xfer-go" type="button">Abrir</button></div>
+      <p class="small" id="su-xfer-err" style="color:var(--danger)" hidden></p>
+    </div>
+    <h2 style="margin-bottom:6px">Primeiro acesso: criar uma sala nova</h2>
+    <p class="lead">O nome aparece para o paciente na tela de entrada e durante a consulta.</p>
+    <div class="field"><label for="su-name">Seu nome de exibição</label><input class="input" id="su-name" required maxlength="80" placeholder="Ex.: Dr. João Silva"></div>
+    <div class="field"><label for="su-spec">Especialidade / CRM (opcional)</label><input class="input" id="su-spec" maxlength="80" placeholder="Ex.: Endocrinologia · CRM-SP 000000"></div>
+    <div class="field"><label for="su-pin">Crie um PIN para abrir o painel</label><input class="input pin" id="su-pin" type="password" inputmode="numeric" autocomplete="new-password" minlength="6" maxlength="32" required placeholder="mínimo 6 dígitos"></div>
+    <div class="field"><label for="su-pin2">Confirme o PIN</label><input class="input pin" id="su-pin2" type="password" inputmode="numeric" autocomplete="new-password" minlength="6" maxlength="32" required></div>
+    <p class="small muted" style="margin:-4px 0 14px">Guarde bem o PIN: sem ele não é possível abrir a sala neste nem em outros aparelhos.</p>
+    <p class="small" id="su-err" style="color:var(--danger);margin:-6px 0 12px" hidden></p>
+    <button class="btn primary block" type="submit">Criar minha sala</button>
+  </form>
+</div>
+
+<!-- ============ SECRETARY: links only ============ -->
+<div id="s-sec" class="center" hidden style="align-items:flex-start">
+  <div class="card" style="max-width:560px">
+    <div class="side-head" style="margin-bottom:18px">
+      <div><div style="font-weight:700;font-size:17px" id="sc-doc"></div><div class="muted small" id="sc-me"></div></div>
+      <button class="btn sm" id="sc-lock" type="button">🔒 Bloquear</button>
+    </div>
+    <h2 style="margin-bottom:10px">Gerar link de consulta</h2>
+    <form class="linkbox" id="sc-new"><input class="input" id="sc-label" maxlength="80" placeholder="Nome do paciente (opcional)"><button class="btn sm primary" type="submit">Gerar link</button></form>
+    <p class="muted small" style="margin:8px 0 14px">Cada link é exclusivo e vale para uma consulta. Ele para de funcionar quando o médico encerra a consulta, ou após 1 hora se não for usado.</p>
+    <div class="list" id="sc-list"></div>
+  </div>
+</div>
+
+<!-- ============ DOCTOR: PIN lock ============ -->
+<div id="s-lock" class="lockscreen" hidden>
+  <form class="card" id="lock-form" autocomplete="off">
+    <div class="brand"><div class="dot">+</div>Teleconsulta</div>
+    <h1 id="lk-title">Painel bloqueado</h1>
+    <p class="lead" id="lk-lead">Digite seu PIN para abrir o painel.</p>
+    <div class="status" id="lk-waiting" hidden style="margin-bottom:16px"><div class="pulse"></div><span></span></div>
+    <p class="small muted" id="lk-online" hidden style="margin:-6px 0 14px"><span style="color:#22c55e">●</span> Sala online — os pacientes já podem entrar na sala de espera.</p>
+    <p class="small" id="lk-sound" hidden style="margin:-6px 0 14px;color:var(--warn)">🔈 Toque em qualquer lugar desta tela para ativar o som de aviso de pacientes (exigência do navegador, não precisa do PIN).</p>
+    <div class="field"><label for="lk-pin">PIN</label><input class="input pin" id="lk-pin" type="password" inputmode="numeric" autocomplete="current-password" maxlength="32" required></div>
+    <div class="field" id="lk-pin2-f" hidden><label for="lk-pin2">Confirme o PIN</label><input class="input pin" id="lk-pin2" type="password" inputmode="numeric" autocomplete="new-password" maxlength="32"></div>
+    <p class="small" id="lk-err" style="color:var(--danger);margin:-4px 0 12px" hidden></p>
+    <button class="btn primary block" id="lk-go" type="submit">Entrar</button>
+    <button class="btn block" id="lk-forgot" type="button" style="margin-top:8px;border:0;background:none;color:var(--muted);font-weight:500">Esqueci meu PIN</button>
+  </form>
+</div>
+
+<!-- ============ DOCTOR: dashboard ============ -->
+<div id="s-doctor" class="app" hidden>
+  <aside class="side" id="side">
+    <div class="side-head">
+      <div>
+        <div style="font-weight:700;font-size:17px" id="d-name"></div>
+        <div class="muted small" id="d-spec"></div>
+      </div>
+      <div class="row" style="align-items:center">
+        <span class="online" id="d-online"><i></i><span>Conectando…</span></span>
+        <button class="btn sm" id="lock-btn" type="button" title="Bloquear o painel">🔒 Bloquear</button>
+        <button class="btn sm only-mobile" id="drawer-close" type="button">Voltar</button>
+      </div>
+    </div>
+
+    <div class="checklist" id="setup-check" hidden>
+      <div class="ck-head"><b id="ck-title">Deixe tudo pronto</b><button class="linkbtn" id="ck-hide" type="button">Ocultar</button></div>
+      <div class="ck-list" id="ck-list"></div>
+    </div>
+
+    <div class="sec">
+      <h2>Sala de espera <span class="count" id="wait-count" hidden></span></h2>
+      <div class="list" id="waiting-list"></div>
+    </div>
+
+    <div class="warnbox" id="url-warn" hidden>
+      <b>Os links estão saindo com o endereço antigo do site.</b>
+      <p id="url-warn-text"></p>
+      <button class="btn sm primary" id="url-warn-fix" type="button" style="align-self:flex-start">Usar este endereço nos links</button>
+    </div>
+    <div class="warnbox" id="link-warn" hidden>
+      <b>Os links ainda não abrem para pacientes.</b>
+      <p>Você está usando a plataforma dentro do Claude (ou como arquivo no computador). Esse endereço é privado, então o paciente não consegue abrir.</p>
+      <p><b>Como resolver:</b> publique o arquivo <i>index.html</i> em um site gratuito (ex.: Netlify) e abra a plataforma pelo endereço publicado — os links passam a funcionar automaticamente.</p>
+      <p>Se já publicou, informe o endereço em <b>Configurações → Endereço público</b>.</p>
+    </div>
+
+    <div class="sec">
+      <h2>Consultas e links</h2>
+      <form class="linkbox" id="new-consult">
+        <input class="input" id="nc-label" maxlength="80" placeholder="Nome do paciente (opcional)">
+        <button class="btn sm primary" type="submit">Gerar link</button>
+      </form>
+      <p class="muted small">Um link exclusivo por consulta (e por convidado). Ao encerrar a consulta, esses links param de funcionar.</p>
+      <div class="list" id="consult-list"></div>
+    </div>
+
+    <details class="acc" id="acc-sec">
+      <summary>Secretárias <span class="count" id="sec-count" hidden></span></summary>
+      <p class="muted small">Elas só geram e enviam links de consulta e de convidados. Não veem a sala de espera, as consultas, o histórico, as gravações nem as configurações.</p>
+      <form class="linkbox" id="sec-add"><input class="input" id="sec-name" maxlength="60" placeholder="Nome da secretária" required><button class="btn sm primary" type="submit">Adicionar</button></form>
+      <div class="list" id="sec-list"></div>
+    </details>
+
+    <details class="acc" id="acc-notif">
+      <summary>Avisos de paciente na sala de espera</summary>
+      <button class="btn sm wrap" id="notif-btn" type="button">Ativar avisos no navegador</button>
+      <label class="check" style="margin:0"><input type="checkbox" id="ntfy-on"><span><b style="color:var(--ink)">Avisar também no celular</b>, mesmo com esta página fechada (app gratuito <a href="https://ntfy.sh" target="_blank" rel="noopener">ntfy</a>).</span></label>
+      <div id="ntfy-help" class="small muted" hidden>
+        Instale o app <b>ntfy</b> (Android/iPhone), toque em “+” e assine o tópico:<br>
+        <code id="ntfy-topic" style="user-select:all;color:var(--ink)"></code><br>
+        <button class="btn sm" id="ntfy-test" type="button" style="margin-top:8px">Enviar aviso de teste</button>
+        <p style="margin-top:6px">Links enviados antes de ativar esta opção não disparam o aviso no celular.</p>
+      </div>
+    </details>
+
+    <details class="acc" id="acc-studio">
+      <summary>Vídeos explicativos</summary>
+      <p class="muted small">Grave tutoriais da sua tela, de uma apresentação (PDF ou imagens) ou da câmera. Ao finalizar, o vídeo é salvo no seu computador, celular ou tablet.</p>
+      <button class="btn sm" id="open-studio" type="button" style="align-self:flex-start">Abrir estúdio de gravação</button>
+    </details>
+
+    <details class="acc" id="acc-hist">
+      <summary>Atendimentos recentes</summary>
+      <div class="hist" id="history"></div>
+      <button class="btn sm" id="hist-clear" type="button" style="align-self:flex-start">Limpar histórico</button>
+    </details>
+
+    <details class="acc" id="acc-cfg">
+      <summary>Configurações</summary>
+      <p class="small muted">Versão da plataforma: <b id="app-ver"></b> (confira se é a mesma publicada no Netlify)</p>
+      <div class="field"><label for="cf-name">Nome de exibição</label><input class="input" id="cf-name" maxlength="80"></div>
+      <div class="field"><label for="cf-spec">Especialidade / CRM</label><input class="input" id="cf-spec" maxlength="80"></div>
+      <div class="field"><label for="cf-panel">Endereço do seu painel</label><div class="linkbox"><input class="input" id="cf-panel" readonly><button class="btn sm" id="cf-panel-copy" type="button">Copiar</button></div><span class="small muted">Use para abrir o painel em outro navegador. Não envie a pacientes.</span></div>
+      <div class="field"><label for="cf-url">Endereço público da plataforma</label><input class="input" id="cf-url" placeholder="https://minha-teleconsulta.netlify.app" inputmode="url"><span class="small muted">Deixe em branco se você já abre a plataforma pelo endereço publicado.</span></div>
+      <p class="small muted" style="margin-bottom:10px">Servidor TURN (opcional) — melhora a conexão em redes corporativas ou de hospitais que bloqueiam vídeo.</p>
+      <div class="field"><label for="cf-turn">URL(s) TURN</label><input class="input" id="cf-turn" placeholder="turn:servidor:3478"></div>
+      <div class="field"><label for="cf-tu">Usuário</label><input class="input" id="cf-tu"></div>
+      <div class="field"><label for="cf-tp">Senha</label><input class="input" id="cf-tp" type="password"></div>
+      <button class="btn sm primary" id="cf-save" type="button">Salvar</button>
+
+      <div class="sub-h">Usar em outro aparelho</div>
+      <p class="small muted" style="margin-bottom:10px">Gera um link pessoal e criptografado com sua sala, seus links ativos e o histórico. Abra-o no outro computador, celular ou tablet e digite seu PIN. <b>Envie só para você mesmo.</b></p>
+      <button class="btn sm" id="cf-xfer" type="button">Gerar link de transferência</button>
+      <div id="cf-xfer-out" hidden style="margin-top:10px">
+        <div class="linkbox"><input class="input" id="cf-xfer-link" readonly><button class="btn sm" id="cf-xfer-copy" type="button">Copiar</button></div>
+        <button class="btn sm" id="cf-xfer-share" type="button" hidden style="margin-top:6px">Enviar para mim…</button>
+      </div>
+
+      <div class="sub-h">Alterar PIN</div>
+      <div class="field"><label for="cf-pin-old">PIN atual</label><input class="input" id="cf-pin-old" type="password" inputmode="numeric" autocomplete="current-password" maxlength="32"></div>
+      <div class="field"><label for="cf-pin-new">Novo PIN</label><input class="input" id="cf-pin-new" type="password" inputmode="numeric" autocomplete="new-password" maxlength="32"></div>
+      <div class="field"><label for="cf-pin-new2">Confirme o novo PIN</label><input class="input" id="cf-pin-new2" type="password" inputmode="numeric" autocomplete="new-password" maxlength="32"></div>
+      <button class="btn sm" id="cf-pin-save" type="button">Alterar PIN</button>
+    </details>
+  </aside>
+
+  <main class="main" id="main">
+    <div class="idle" id="idle">
+      <div id="idle-wait" hidden>
+        <h1 id="idle-wait-title"></h1>
+        <div class="big-list" id="big-waiting"></div>
+      </div>
+      <div id="idle-empty">
+        <h1>Nenhum paciente aguardando</h1>
+        <p>Quando um paciente entrar na sala de espera, você ouve um aviso e ele aparece aqui. É só clicar em <b>Admitir</b>.</p>
+        <ol class="steps"><li><span><b>Gere o link</b> em “Consultas e links”</span></li><li><span><b>Envie</b> pelo WhatsApp ou e-mail</span></li><li><span><b>Admita</b> o paciente quando ele chegar</span></li></ol>
+      </div>
+      <div class="idle-actions">
+        <button class="btn" id="enter-room" type="button">Entrar na sala agora (abrir câmera)</button>
+        <button class="btn" id="open-studio-2" type="button">Gravar vídeo explicativo</button>
+      </div>
+    </div>
+  </main>
+</div>
+
+<!-- ============ PATIENT / GUEST: join form ============ -->
+<div id="s-join" class="center" hidden>
+  <form class="card" id="join-form">
+    <div class="brand"><div class="dot">+</div>Teleconsulta</div>
+    <h1 id="j-title">Sua teleconsulta</h1>
+    <p class="lead" id="j-lead"></p>
+    <div class="field"><label for="j-name">Nome completo</label><input class="input" id="j-name" required maxlength="80" autocomplete="name"></div>
+    <div class="field">
+      <label id="j-kind-label">Identifique-se por</label>
+      <div class="seg" role="radiogroup" aria-labelledby="j-kind-label">
+        <label><input type="radio" name="j-kind" value="email" checked><span>E-mail</span></label>
+        <label><input type="radio" name="j-kind" value="cpf"><span>CPF</span></label>
+        <label><input type="radio" name="j-kind" value="phone"><span>Celular</span></label>
+      </div>
+    </div>
+    <div class="field"><label for="j-contact" id="j-contact-label">E-mail</label><input class="input" id="j-contact" required maxlength="120"><span class="small" id="j-contact-err" style="color:var(--danger)" hidden></span></div>
+    <label class="check"><input type="checkbox" id="j-consent" required><span id="j-consent-text">Autorizo a realização desta consulta por telemedicina e estou ciente de que ela poderá ser gravada mediante aviso.</span></label>
+    <button class="btn primary block" type="submit">Entrar na sala de espera</button>
+  </form>
+</div>
+
+<!-- ============ PATIENT / GUEST: waiting room ============ -->
+<div id="s-wait" class="center" hidden>
+  <div class="card wait">
+    <div class="brand"><div class="dot">+</div>Teleconsulta</div>
+    <h1 id="w-title">Sala de espera</h1>
+    <p class="muted" id="w-lead"></p>
+    <div class="preview" id="w-preview">
+      <video autoplay playsinline muted id="w-video"></video>
+      <div class="tile-avatar" id="w-avatar"></div>
+      <div class="preview-ctl">
+        <button class="ctl" id="w-mic" type="button"></button>
+        <button class="ctl" id="w-cam" type="button"></button>
+      </div>
+    </div>
+    <div class="status" id="w-status"><div class="pulse"></div><span id="w-status-text">Conectando…</span></div>
+    <p class="small muted" style="margin-top:12px">Mantenha esta página aberta. A consulta começa automaticamente quando o médico iniciar.</p>
+  </div>
+</div>
+
+<!-- ============ Ended ============ -->
+<div id="s-ended" class="center" hidden>
+  <div class="card" style="text-align:center">
+    <div class="brand" style="justify-content:center"><div class="dot">+</div>Teleconsulta</div>
+    <h1 id="e-title">Consulta encerrada</h1>
+    <p class="muted" id="e-text" style="margin:8px 0 20px"></p>
+    <button class="btn" type="button" id="e-retry" onclick="location.reload()">Voltar à sala de espera</button>
+  </div>
+</div>
+
+<!-- ============ Call (shared) ============ -->
+<template id="call-tpl">
+  <div id="call">
+    <div id="rec-banner" hidden><i></i>Gravando — esta consulta está sendo gravada</div>
+    <div class="call-body" id="call-body">
+      <section id="stage" hidden>
+        <div class="stage-head">
+          <div class="stage-title"><b id="stage-name"></b><span id="stage-from"></span></div>
+          <div class="stage-actions">
+            <span id="pdf-nav" hidden><button class="sbtn" id="pdf-prev" type="button">‹</button><span id="pdf-pos"></span><button class="sbtn" id="pdf-next" type="button">›</button></span>
+            <a class="sbtn" id="stage-dl" download>Baixar</a>
+            <button class="sbtn" id="stage-close" type="button">Fechar</button>
+          </div>
+        </div>
+        <div id="stage-media"></div>
+      </section>
+      <div id="tiles"></div>
+    </div>
+    <div class="controls" id="controls"></div>
+    <input type="file" id="file-input" hidden accept="image/*,video/*,application/pdf,.pdf">
+  </div>
+</template>
+
+<!-- ============ Recording studio (doctor) ============ -->
+<div id="studio" class="studio" hidden>
+  <div class="st-head"><b>Estúdio de gravação</b><button class="sbtn" id="st-close" type="button">Fechar</button></div>
+  <div class="st-body">
+    <div class="st-preview">
+      <video id="st-video" playsinline muted autoplay></video>
+      <canvas id="st-canvas" width="1280" height="720"></canvas>
+      <div class="st-empty" id="st-empty"></div>
+      <div class="st-count" id="st-count" hidden></div>
+      <div class="st-recbadge" id="st-recbadge" hidden><i></i><span id="st-time">00:00</span></div>
+    </div>
+    <div class="st-side">
+      <div class="seg dark" role="radiogroup" aria-label="Tipo de gravação">
+        <label id="m-screen-l"><input type="radio" name="st-mode" value="screen"><span>Tela</span></label>
+        <label id="m-screencam-l"><input type="radio" name="st-mode" value="screencam"><span>Tela + câmera</span></label>
+        <label><input type="radio" name="st-mode" value="slides"><span>Apresentação</span></label>
+        <label><input type="radio" name="st-mode" value="camera"><span>Câmera</span></label>
+      </div>
+      <p class="st-hint" id="st-hint"></p>
+      <div class="st-opts">
+        <label class="st-check" id="o-cam"><input type="checkbox" id="st-withcam" checked><span id="o-cam-t">Mostrar minha câmera</span></label>
+        <button class="sbtn" id="st-pip" type="button" hidden>Abrir minha câmera flutuante</button>
+        <label class="st-check" id="o-sys"><input type="checkbox" id="st-sysaudio" checked><span>Incluir som do computador</span></label>
+        <label class="st-check"><input type="checkbox" id="st-mic" checked><span>Gravar minha voz (microfone)</span></label>
+        <div id="o-meter">
+          <div class="small" style="color:#b6c7c1;margin-bottom:4px">Fale algo: a barra deve se mexer</div>
+          <div class="st-meter"><i id="st-level"></i></div>
+          <select class="st-sel" id="st-micsel" aria-label="Escolher microfone" hidden></select>
+        </div>
+        <div id="o-file"><button class="btn sm" id="st-pick" type="button">Escolher PDF ou imagens</button><input type="file" id="st-file" accept="application/pdf,.pdf,image/*" multiple hidden></div>
+        <div class="st-nav" id="o-nav"><button class="sbtn" id="st-prev" type="button">‹ Anterior</button><span id="st-page"></span><button class="sbtn" id="st-next" type="button">Próxima ›</button></div>
+        <button class="sbtn" id="st-corner" type="button">Mudar câmera de canto</button>
+        <button class="sbtn" id="st-flip" type="button">Trocar câmera (frontal/traseira)</button>
+      </div>
+      <div class="st-actions">
+        <button class="btn primary block" id="st-start" type="button">● Iniciar gravação</button>
+        <div class="row" id="st-recctl" hidden style="flex-wrap:nowrap"><button class="btn block" id="st-pause" type="button">Pausar</button><button class="btn danger block" id="st-stop" type="button">■ Finalizar e salvar</button></div>
+      </div>
+      <div id="st-result" hidden>
+        <b>✓ Vídeo salvo</b>
+        <video controls playsinline id="st-out"></video>
+        <p class="small" id="st-outname" style="color:#b6c7c1;word-break:break-all"></p>
+        <div class="row"><button class="btn sm" id="st-dl" type="button">Baixar novamente</button><button class="btn sm" id="st-share" type="button" hidden>Salvar no aparelho / compartilhar</button></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div id="toasts"></div>
+
+<script>
+(() => {
+"use strict";
+const $ = s => document.querySelector(s);
+const qs = new URLSearchParams(location.search);
+const ROOM = qs.get('sala');
+const ROLE = !ROOM ? 'doctor' : (qs.get('c') === '1' ? 'guest' : 'patient');
+const BASE = location.origin + location.pathname;
+// Inside Claude (preview/artifact) or opened as a local file, this page has no public address
+// the patient can open — links built from it would be broken.
+const EMBEDDED = (() => { try { return window.top !== window.self; } catch (e) { return true; } })()
+  || location.protocol === 'file:' || location.protocol === 'blob:' || location.origin === 'null'
+  || /(^|\.)(claude\.ai|claudeusercontent\.com|anthropic\.com|claude\.site)$/i.test(location.hostname);
+function normUrl(u) {
+  u = clean(u, 300); if (!u) return '';
+  if (!/^https?:\/\//i.test(u)) u = 'https://' + u;
+  try { const x = new URL(u); return x.origin + x.pathname; } catch (e) { return ''; }
+}
+const linkBase = () => (cfg && cfg.publicUrl) || (EMBEDDED ? '' : BASE);
+const APP_VERSION = '08/12/2026';
+const RELAY = new Set(['file', 'stage-close', 'pdf-page', 'media-ctl', 'state']);
+const MAX_FILE = 80 * 1024 * 1024;
+
+const store = {
+  get(k, d) { try { const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } },
+  set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
+};
+const rid = (n = 10) => { const a = 'abcdefghijkmnpqrstuvwxyz23456789'; const r = crypto.getRandomValues(new Uint8Array(n)); return [...r].map(x => a[x % a.length]).join(''); };
+const clean = (s, n = 80) => String(s || '').replace(/\s+/g, ' ').trim().slice(0, n);
+const initials = s => clean(s).split(' ').filter(w => w && !/^(dr|dra|sr|sra)\.?$/i.test(w)).slice(0, 2).map(w => w[0].toUpperCase()).join('') || '?';
+const hhmm = t => new Date(t).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
+const fmtDate = t => new Date(t).toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' });
+
+const ICON = {
+  mic: '<path d="M12 3a3 3 0 0 0-3 3v6a3 3 0 0 0 6 0V6a3 3 0 0 0-3-3z"/><path d="M19 11a7 7 0 0 1-14 0M12 18v3"/>',
+  micOff: '<path d="M12 3a3 3 0 0 0-3 3v6a3 3 0 0 0 6 0V6a3 3 0 0 0-3-3z"/><path d="M19 11a7 7 0 0 1-14 0M12 18v3M3 3l18 18"/>',
+  cam: '<rect x="2.5" y="6" width="13" height="12" rx="2"/><path d="M15.5 10.5l6-3.5v10l-6-3.5z"/>',
+  camOff: '<rect x="2.5" y="6" width="13" height="12" rx="2"/><path d="M15.5 10.5l6-3.5v10l-6-3.5zM3 3l18 18"/>',
+  screen: '<rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4M12 13V7M9 10l3-3 3 3"/>',
+  file: '<path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M12 17v-6M9 14l3-3 3 3"/>',
+  rec: '<circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4" fill="currentColor"/>',
+  invite: '<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0M19 8v6M16 11h6"/>',
+  users: '<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0M16 4.6a3.5 3.5 0 0 1 0 6.8M18 14.2A6.5 6.5 0 0 1 21.5 20"/>',
+  end: '<path d="M2.5 14.5c5.3-4.4 13.7-4.4 19 0l-2 3.2-4.2-1.3v-3c-2.2-.7-4.4-.7-6.6 0v3l-4.2 1.3z"/>',
+  leave: '<path d="M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3M10 17l-5-5 5-5M5 12h11"/>'
+};
+const svg = k => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">${ICON[k]}</svg>`;
+
+function toast(msg, alert = false, ms = 4000) {
+  const t = document.createElement('div'); t.className = 'toast' + (alert ? ' alert' : ''); t.textContent = msg;
+  $('#toasts').appendChild(t); setTimeout(() => t.remove(), ms);
+}
+function show(id) { for (const s of ['#s-landing', '#s-setup', '#s-doctor', '#s-sec', '#s-join', '#s-wait', '#s-ended']) $(s).hidden = (s !== id); }
+
+/* ------------ shared state ------------ */
+let cfg = null; // doctor data lives only in memory after the PIN unlocks the encrypted vault
+let peer = null, localStream = null, screenStream = null;
+let micOn = true, camOn = true;
+let myName = '', myEmail = '';
+let callEl = null, inCall = false, ended = false;
+const calls = new Map();   // peerId -> MediaConnection
+const tiles = new Map();   // id -> {el, video, stream, label}
+const states = new Map();  // peerId -> {cam, mic}
+const names = new Map();   // peerId -> display name
+const members = new Map(); // doctor only: peerId -> {conn,name,email,role,status,since}
+let docConn = null, admitted = false, retryTimer = null; // participant only
+let connStartedAt = 0, connFails = 0, roomClosed = false; // participant connection health
+let connOpenAt = 0, connAck = false, peerBornAt = 0, lastDocMsg = 0, docHb = false, wasAdmitted = false, arrivalPosts = 0, gotQueued = false; const presentPeers = new Set();
+const recentIn = new Map(); // doctor: token -> {cid, until} of people admitted recently (auto-readmit after a drop)
+let roomInfo = null, doctorRoomId = null, dupWarned = false; // doctor: room kept online even while the panel is locked
+const pendingJoins = new Map(); // doctor: people who arrived while the panel was still locked after a reload
+let stage = null, applyingRemote = false;
+let rec = null, recOn = false;
+
+function iceConfig() {
+  const ice = [{ urls: ['stun:stun.l.google.com:19302', 'stun:stun1.l.google.com:19302'] }];
+  let t = null;
+  if (ROLE === 'doctor') t = (cfg && cfg.turn) || (roomInfo && roomInfo.turn);
+  else if (qs.get('t')) { try { t = JSON.parse(decodeURIComponent(escape(atob(qs.get('t'))))); } catch (e) {} }
+  if (t && t.urls) ice.push({ urls: t.urls.split(',').map(s => s.trim()).filter(Boolean), username: t.username || undefined, credential: t.credential || undefined });
+  return { iceServers: ice };
+}
+const myId = () => (ROLE === 'doctor' ? cfg.id : (peer && peer.id));
+const myLabel = () => (ROLE === 'doctor' ? cfg.name : myName);
+const nameOf = id => (id === myId() ? 'você' : (names.get(id) || 'Participante'));
+
+/* ------------ media ------------ */
+async function getMedia() {
+  if (localStream) return localStream;
+  try {
+    localStream = await navigator.mediaDevices.getUserMedia({
+      video: { width: { ideal: 1280 }, height: { ideal: 720 }, facingMode: 'user' },
+      audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true }
+    });
+  } catch (e) {
+    try { localStream = await navigator.mediaDevices.getUserMedia({ audio: true }); camOn = false; toast('Câmera indisponível — entrando apenas com áudio.'); }
+    catch (e2) { localStream = new MediaStream(); micOn = false; camOn = false; toast('Sem acesso à câmera e ao microfone. Libere as permissões do navegador e recarregue.', false, 7000); }
+  }
+  return localStream;
+}
+const camTrack = () => localStream && localStream.getVideoTracks()[0];
+const micTrack = () => localStream && localStream.getAudioTracks()[0];
+function outStream() {
+  if (screenStream) return new MediaStream([screenStream.getVideoTracks()[0], ...localStream.getAudioTracks()]);
+  return localStream;
+}
+const videoOn = () => !!screenStream || (camOn && !!camTrack());
+
+function setMic(on) {
+  micOn = on && !!micTrack(); if (micTrack()) micTrack().enabled = micOn;
+  refreshButtons(); refreshTile('local'); sendState();
+}
+function setCam(on) {
+  camOn = on && !!camTrack(); if (camTrack()) camTrack().enabled = camOn;
+  refreshButtons(); refreshTile('local'); sendState();
+}
+function sendState() { if (inCall) broadcast({ type: 'state', cam: videoOn(), mic: micOn, screen: !!screenStream }); }
+
+function senderFor(call) {
+  const pc = call.peerConnection; if (!pc) return null;
+  const tr = pc.getTransceivers().find(t => (t.sender.track && t.sender.track.kind === 'video') || (t.receiver.track && t.receiver.track.kind === 'video'));
+  return tr ? tr.sender : null;
+}
+function replaceVideo(track) { for (const c of calls.values()) { const s = senderFor(c); if (s) s.replaceTrack(track || null).catch(() => {}); } }
+
+async function toggleScreen() {
+  if (screenStream) return stopScreen();
+  try { screenStream = await navigator.mediaDevices.getDisplayMedia({ video: { frameRate: 15 }, audio: false }); }
+  catch (e) { return; }
+  const track = screenStream.getVideoTracks()[0];
+  track.onended = stopScreen;
+  replaceVideo(track);
+  addTile('local', outStream(), myLabel() + ' (tela)', true);
+  refreshButtons(); sendState();
+  toast('Você está compartilhando sua tela.');
+}
+function stopScreen() {
+  if (!screenStream) return;
+  screenStream.getTracks().forEach(t => t.stop()); screenStream = null;
+  replaceVideo(camTrack());
+  addTile('local', localStream, myLabel(), true);
+  refreshButtons(); sendState();
+}
+
+/* ------------ tiles ------------ */
+function addTile(id, stream, label, isLocal = false) {
+  let t = tiles.get(id);
+  if (!t) {
+    const el = document.createElement('div');
+    el.className = 'tile' + (isLocal ? ' local' : '');
+    el.innerHTML = '<video autoplay playsinline></video><div class="tile-avatar"><span></span></div><div class="tile-label"></div>';
+    const v = el.querySelector('video'); if (isLocal) v.muted = true;
+    t = { el, video: v }; tiles.set(id, t);
+    const box = callEl && callEl.querySelector('#tiles');
+    if (box) { if (isLocal) box.appendChild(el); else { const loc = tiles.get('local'); box.insertBefore(el, loc && loc.el.parentNode === box ? loc.el : null); } }
+  }
+  t.label = label;
+  if (t.stream !== stream) { t.stream = stream; t.video.srcObject = stream; t.video.play().catch(() => {}); }
+  if (!isLocal) names.set(id, label);
+  recAddStream(stream);
+  refreshTile(id); layoutTiles();
+}
+function refreshTile(id) {
+  const t = tiles.get(id); if (!t) return;
+  let cam, mic;
+  if (id === 'local') { cam = videoOn(); mic = micOn; }
+  else { const s = states.get(id) || {}; cam = s.cam !== false && t.stream && t.stream.getVideoTracks().length > 0; mic = s.mic !== false; }
+  const sharing = id === 'local' ? !!screenStream : !!(states.get(id) || {}).screen;
+  t.cam = cam;
+  t.el.classList.toggle('cam-off', !cam);
+  t.el.classList.toggle('screen', sharing);
+  t.el.querySelector('.tile-avatar span').textContent = initials(t.label);
+  const lab = t.el.querySelector('.tile-label');
+  lab.innerHTML = mic ? '' : svg('micOff');
+  const base = t.label.replace(/ \(tela\)$/, '');
+  lab.appendChild(document.createTextNode(sharing ? 'Tela de ' + (id === 'local' ? 'você' : base) : (id === 'local' ? base + ' (você)' : base)));
+}
+// Whose shared screen gets the big area (shared files on the stage take priority).
+function spotlightId() {
+  if (stage) return null;
+  if (screenStream && tiles.has('local')) return 'local';
+  for (const id of tiles.keys()) if (id !== 'local' && (states.get(id) || {}).screen) return id;
+  return null;
+}
+function removeTile(id) {
+  const t = tiles.get(id); if (!t) return;
+  t.el.remove(); tiles.delete(id); layoutTiles();
+}
+function layoutTiles() {
+  if (!callEl) return;
+  const box = callEl.querySelector('#tiles'); const n = tiles.size;
+  const narrow = innerWidth < 700 && innerHeight > innerWidth;
+  const spot = spotlightId();
+  callEl.classList.toggle('has-spot', !!spot);
+  for (const [id, t] of tiles) t.el.classList.toggle('featured', id === spot);
+  box.classList.toggle('pip', !stage && !spot && n === 2 && tiles.has('local'));
+  if (spot) { box.style.setProperty('--k', Math.max(n - 1, innerWidth <= 900 ? 3 : 4)); return; }
+  let cols = n <= 1 ? 1 : n <= 4 ? 2 : 3;
+  if (narrow) cols = n <= 3 ? 1 : 2;
+  box.style.setProperty('--cols', cols);
+}
+
+/* ------------ call UI ------------ */
+function buildCall(container) {
+  if (callEl) return;
+  callEl = $('#call-tpl').content.firstElementChild.cloneNode(true);
+  container.appendChild(callEl);
+  const c = callEl.querySelector('#controls');
+  const add = (id, cls = '') => { const b = document.createElement('button'); b.type = 'button'; b.className = 'ctl ' + cls; b.id = id; c.appendChild(b); return b; };
+  add('c-mic').onclick = () => setMic(!micOn);
+  add('c-cam').onclick = () => setCam(!camOn);
+  if (navigator.mediaDevices && navigator.mediaDevices.getDisplayMedia) add('c-screen').onclick = toggleScreen;
+  add('c-file').onclick = () => callEl.querySelector('#file-input').click();
+  if (ROLE === 'doctor') {
+    add('c-rec').onclick = toggleRec;
+    add('c-invite').onclick = inviteFromCall;
+    add('c-wait', 'only-mobile').onclick = () => document.body.classList.toggle('drawer');
+    add('c-end', 'end').onclick = endConsult;
+  } else {
+    add('c-leave', 'end').onclick = leaveCall;
+  }
+  callEl.querySelector('#file-input').onchange = e => { const f = e.target.files[0]; e.target.value = ''; if (f) shareFile(f); };
+  callEl.querySelector('#stage-close').onclick = () => { hideStage(); broadcast({ type: 'stage-close' }); };
+  callEl.querySelector('#pdf-prev').onclick = () => goPage(stage.page - 1, true);
+  callEl.querySelector('#pdf-next').onclick = () => goPage(stage.page + 1, true);
+  for (const t of tiles.values()) callEl.querySelector('#tiles').appendChild(t.el);
+  refreshButtons(); layoutTiles();
+}
+function refreshButtons() {
+  const set = (id, icon, label, cls) => { const b = callEl && callEl.querySelector('#' + id); if (!b) return; b.innerHTML = svg(icon) + `<span>${label}</span>`; b.title = label; b.setAttribute('aria-label', label); b.classList.remove('off', 'on', 'rec-on'); if (cls) b.classList.add(cls); return b; };
+  set('c-mic', micOn ? 'mic' : 'micOff', micOn ? 'Microfone' : 'Mudo', micOn ? '' : 'off');
+  set('c-cam', camOn ? 'cam' : 'camOff', camOn ? 'Câmera' : 'Câmera off', camOn ? '' : 'off');
+  set('c-screen', 'screen', screenStream ? 'Parar tela' : 'Tela', screenStream ? 'on' : '');
+  set('c-file', 'file', 'Arquivo');
+  set('c-rec', 'rec', recOn ? 'Parar gravação' : 'Gravar', recOn ? 'rec-on' : '');
+  set('c-invite', 'invite', 'Convidar');
+  const w = set('c-wait', 'users', 'Espera');
+  if (w) { const n = [...members.values()].filter(m => m.status === 'waiting').length; if (n) w.insertAdjacentHTML('beforeend', `<b class="badge">${n}</b>`); }
+  set('c-end', 'end', 'Encerrar');
+  set('c-leave', 'leave', 'Sair');
+  // waiting room preview buttons
+  const wm = $('#w-mic'), wc = $('#w-cam');
+  if (wm) { wm.innerHTML = svg(micOn ? 'mic' : 'micOff'); wm.className = 'ctl' + (micOn ? '' : ' off'); }
+  if (wc) { wc.innerHTML = svg(camOn ? 'cam' : 'camOff'); wc.className = 'ctl' + (camOn ? '' : ' off'); }
+  const pv = $('#w-preview'); if (pv) pv.classList.toggle('cam-off', !camOn);
+}
+addEventListener('resize', () => { layoutTiles(); clearTimeout(window.__rz); window.__rz = setTimeout(() => stage && stage.pdf && renderPdf(), 200); });
+
+function wireCall(call, label, outgoing) {
+  const old = calls.get(call.peer); if (old && old !== call) { old._ended = true; try { old.close(); } catch (e) {} }
+  call._out = !!outgoing;
+  calls.set(call.peer, call);
+  names.set(call.peer, label);
+  call.on('stream', s => { recallTries.delete(call.peer); addTile(call.peer, s, label); });
+  const gone = () => {
+    if (calls.get(call.peer) !== call) return;
+    calls.delete(call.peer); removeTile(call.peer);
+    if (call._out && !call._ended) scheduleRecall(call.peer, label); // video dropped but the person is still here: call again
+  };
+  call.on('close', gone); call.on('error', gone);
+}
+function endCall(id) { const c = calls.get(id); if (c) { c._ended = true; try { c.close(); } catch (e) {} } calls.delete(id); }
+// Is this person still part of the consultation (so a dropped video should be restored)?
+function stillThere(id) {
+  if (!inCall || !peer || peer.destroyed) return false;
+  if (ROLE === 'doctor') { const m = members.get(id); return !!(m && m.status === 'in' && m.conn.open); }
+  return admitted && (id === ROOM || presentPeers.has(id));
+}
+const recallTries = new Map();
+function scheduleRecall(id, label) {
+  const now = Date.now(), arr = (recallTries.get(id) || []).filter(t => now - t < 60000);
+  if (arr.length >= 6) { toast(`O vídeo com ${label} caiu várias vezes. Se não voltar, peça para a pessoa sair e entrar de novo pelo link.`, false, 8000); return; }
+  arr.push(now); recallTries.set(id, arr);
+  if (arr.length === 1) toast(`Reconectando o vídeo com ${label}…`);
+  setTimeout(() => {
+    if (!stillThere(id) || calls.has(id)) return;
+    const c = peer.call(id, outStream(), { metadata: { name: myLabel() } });
+    wireCall(c, label, true);
+  }, 1500);
+}
+// Watches each video connection: one that failed or stays "disconnected" for 10 s is restarted.
+setInterval(() => {
+  for (const [, c] of [...calls]) {
+    const pc = c.peerConnection, s = pc && pc.iceConnectionState; if (!s) continue;
+    if (s === 'failed') { if (c._out) { try { c.close(); } catch (e) {} } continue; }
+    if (s === 'disconnected') { c._dis = c._dis || Date.now(); if (c._out && Date.now() - c._dis > 10000) { try { c.close(); } catch (e) {} } }
+    else c._dis = 0;
+  }
+}, 3000);
+
+/* ------------ messaging ------------ */
+function broadcast(msg) {
+  msg.from = myId();
+  if (ROLE === 'doctor') relay(msg, null);
+  else if (docConn && docConn.open) docConn.send(msg);
+}
+function relay(msg, except) {
+  for (const [id, m] of members) if (m.status === 'in' && id !== except && m.conn.open) { try { m.conn.send(msg); } catch (e) {} }
+}
+function handleShared(msg) {
+  switch (msg.type) {
+    case 'file': showStage(msg); break;
+    case 'stage-close': hideStage(); break;
+    case 'pdf-page': if (stage && stage.fid === msg.fid) goPage(msg.page, false); break;
+    case 'media-ctl': applyMediaCtl(msg); break;
+    case 'state': states.set(msg.from, { cam: msg.cam, mic: msg.mic, screen: !!msg.screen }); refreshTile(msg.from); layoutTiles(); break;
+  }
+}
+
+/* ------------ stage: shared files ------------ */
+const guessMime = n => { const e = (n.split('.').pop() || '').toLowerCase(); return e === 'pdf' ? 'application/pdf' : /^(png|jpe?g|gif|webp|heic|bmp|svg)$/.test(e) ? 'image/' + e : /^(mp4|webm|mov|m4v|ogg)$/.test(e) ? 'video/' + (e === 'mov' ? 'quicktime' : e) : 'application/octet-stream'; };
+async function shareFile(file) {
+  if (file.size > MAX_FILE) { toast('Arquivo muito grande para compartilhar (máximo 80 MB).'); return; }
+  toast('Enviando “' + file.name + '”…');
+  const data = await file.arrayBuffer();
+  const msg = { type: 'file', fid: rid(8), name: clean(file.name, 120), mime: file.type || guessMime(file.name), data, page: 1 };
+  broadcast(msg);
+  showStage(msg);
+}
+function showStage(msg) {
+  if (!callEl) return;
+  hideStage(true);
+  const blob = new Blob([msg.data], { type: msg.mime });
+  const url = URL.createObjectURL(blob);
+  stage = { fid: msg.fid, name: msg.name, mime: msg.mime, data: msg.data, from: msg.from, page: msg.page || 1, url };
+  const media = callEl.querySelector('#stage-media'); media.innerHTML = '';
+  callEl.querySelector('#stage-name').textContent = msg.name;
+  callEl.querySelector('#stage-from').textContent = 'Compartilhado por ' + nameOf(msg.from);
+  const dl = callEl.querySelector('#stage-dl'); dl.href = url; dl.download = msg.name;
+  callEl.querySelector('#pdf-nav').hidden = true;
+  if (/^image\//.test(msg.mime)) {
+    const img = new Image(); img.src = url; img.alt = msg.name; media.appendChild(img);
+  } else if (/^video\//.test(msg.mime)) {
+    const v = document.createElement('video'); v.src = url; v.controls = true; v.playsInline = true; v.preload = 'auto';
+    const send = action => () => { if (!applyingRemote) broadcast({ type: 'media-ctl', fid: stage.fid, action, time: v.currentTime }); };
+    v.addEventListener('play', send('play')); v.addEventListener('pause', send('pause')); v.addEventListener('seeked', send('seek'));
+    v.addEventListener('play', () => recAddElement(v));
+    media.appendChild(v);
+  } else if (msg.mime === 'application/pdf' && window.pdfjsLib) {
+    const cv = document.createElement('canvas'); media.appendChild(cv); stage.canvas = cv;
+    callEl.querySelector('#pdf-nav').hidden = false;
+    const s = stage;
+    pdfjsLib.getDocument({ data: new Uint8Array(msg.data.slice(0)) }).promise.then(pdf => { if (stage !== s) return; s.pdf = pdf; s.page = Math.min(Math.max(1, s.page), pdf.numPages); renderPdf(); })
+      .catch(() => { media.innerHTML = '<div class="stage-other">Não foi possível abrir este PDF aqui. Use “Baixar”.</div>'; });
+  } else {
+    media.innerHTML = '<div class="stage-other"><p style="font-size:40px">📄</p><p>Pré-visualização indisponível para este tipo de arquivo.<br>Use “Baixar”.</p></div>';
+  }
+  callEl.querySelector('#stage').hidden = false;
+  callEl.classList.add('has-stage');
+  layoutTiles();
+}
+function hideStage(silent) {
+  if (!stage || !callEl) { stage = null; return; }
+  const v = callEl.querySelector('#stage-media video'); if (v) v.pause();
+  setTimeout(((u) => () => URL.revokeObjectURL(u))(stage.url), 60000);
+  stage = null;
+  callEl.querySelector('#stage-media').innerHTML = '';
+  callEl.querySelector('#stage').hidden = true;
+  callEl.classList.remove('has-stage');
+  layoutTiles();
+}
+async function renderPdf() {
+  const s = stage; if (!s || !s.pdf) return;
+  const page = await s.pdf.getPage(s.page);
+  const box = callEl.querySelector('#stage-media');
+  const vw = Math.max(200, box.clientWidth - 16), vh = Math.max(200, box.clientHeight - 16);
+  const v1 = page.getViewport({ scale: 1 });
+  const scale = Math.min(vw / v1.width, vh / v1.height);
+  const dpr = Math.min(2, devicePixelRatio || 1);
+  const vp = page.getViewport({ scale: scale * dpr });
+  const c = s.canvas; c.width = Math.floor(vp.width); c.height = Math.floor(vp.height);
+  c.style.width = Math.floor(vp.width / dpr) + 'px'; c.style.height = Math.floor(vp.height / dpr) + 'px';
+  if (s.task) { try { s.task.cancel(); } catch (e) {} }
+  s.task = page.render({ canvasContext: c.getContext('2d'), viewport: vp });
+  try { await s.task.promise; } catch (e) {}
+  callEl.querySelector('#pdf-pos').textContent = `${s.page} / ${s.pdf.numPages}`;
+}
+function goPage(n, local) {
+  if (!stage || !stage.pdf) { if (stage) stage.page = n; return; }
+  n = Math.min(Math.max(1, n), stage.pdf.numPages);
+  if (n === stage.page && local) return;
+  stage.page = n; renderPdf();
+  if (local) broadcast({ type: 'pdf-page', fid: stage.fid, page: n });
+}
+function applyMediaCtl(msg) {
+  if (!stage || stage.fid !== msg.fid || !callEl) return;
+  const v = callEl.querySelector('#stage-media video'); if (!v) return;
+  applyingRemote = true;
+  if (Math.abs(v.currentTime - msg.time) > 0.6) v.currentTime = msg.time;
+  if (msg.action === 'play') v.play().catch(() => toast('Toque no vídeo para reproduzir.'));
+  if (msg.action === 'pause') v.pause();
+  setTimeout(() => { applyingRemote = false; }, 400);
+}
+
+/* ------------ recording (doctor) ------------ */
+async function toggleRec() {
+  if (rec) { rec.recorder.stop(); return; }
+  if (!window.MediaRecorder) { toast('Este navegador não permite gravar. Use Chrome, Edge ou Safari atualizados.'); return; }
+  if (!confirm('Iniciar gravação?\n\nTodos os participantes verão o aviso “Esta consulta está sendo gravada”. Confirme que o paciente consentiu com a gravação.\n\nO arquivo será salvo apenas neste computador ao parar a gravação.')) return;
+  const canvas = document.createElement('canvas'); canvas.width = 1280; canvas.height = 720;
+  const AC = window.AudioContext || window.webkitAudioContext;
+  const ac = new AC(); const dest = ac.createMediaStreamDestination();
+  rec = { canvas, ctx: canvas.getContext('2d'), ac, dest, keys: new Set(), chunks: [], start: Date.now() };
+  for (const t of tiles.values()) recAddStream(t.stream);
+  const sv = callEl.querySelector('#stage-media video'); if (sv && !sv.paused) recAddElement(sv);
+  const stream = new MediaStream([...canvas.captureStream(25).getVideoTracks(), ...dest.stream.getAudioTracks()]);
+  try { if (ac.state === 'suspended') ac.resume(); } catch (e) {}
+  const mime = pickMime() || '';
+  let r;
+  try { r = new MediaRecorder(stream, mime ? { mimeType: mime, videoBitsPerSecond: 2500000 } : undefined); }
+  catch (e) { r = new MediaRecorder(stream); }
+  rec.recorder = r; rec.mime = r.mimeType || mime || 'video/webm';
+  r.ondataavailable = e => { if (e.data && e.data.size) rec.chunks.push(e.data); };
+  r.onstop = finishRec;
+  r.start(1000);
+  rec.timer = setInterval(drawFrame, 40);
+  setRec(true); relay({ type: 'rec', on: true }, null);
+  toast('Gravação iniciada.');
+}
+function recAddStream(stream) {
+  if (!rec || !stream) return;
+  for (const tr of stream.getAudioTracks()) {
+    if (rec.keys.has(tr.id)) continue; rec.keys.add(tr.id);
+    try { rec.ac.createMediaStreamSource(new MediaStream([tr])).connect(rec.dest); } catch (e) {}
+  }
+}
+function recAddElement(v) {
+  if (!rec) return;
+  const cap = v.captureStream || v.mozCaptureStream; if (!cap) return;
+  try { const s = cap.call(v); setTimeout(() => recAddStream(s), 300); } catch (e) {}
+}
+function srcSize(el) { return el.tagName === 'VIDEO' ? [el.videoWidth, el.videoHeight] : el.tagName === 'IMG' ? [el.naturalWidth, el.naturalHeight] : [el.width, el.height]; }
+function drawFit(ctx, el, r, cover) {
+  const [w, h] = srcSize(el); if (!w || !h) return;
+  const s = cover ? Math.max(r.w / w, r.h / h) : Math.min(r.w / w, r.h / h);
+  const dw = w * s, dh = h * s;
+  ctx.save(); ctx.beginPath(); ctx.rect(r.x, r.y, r.w, r.h); ctx.clip();
+  ctx.drawImage(el, r.x + (r.w - dw) / 2, r.y + (r.h - dh) / 2, dw, dh); ctx.restore();
+}
+function drawFrame() {
+  if (!rec) return;
+  const { ctx } = rec, W = 1280, H = 720;
+  ctx.fillStyle = '#0b1311'; ctx.fillRect(0, 0, W, H);
+  const spot = spotlightId();
+  const list = [...tiles.entries()].filter(([id]) => id !== spot);
+  const stageEl = (stage && callEl && callEl.querySelector('#stage-media img, #stage-media video, #stage-media canvas')) || (spot && tiles.get(spot).video);
+  let area = { x: 0, y: 0, w: W, h: H }, cols, rows;
+  if (stageEl) {
+    ctx.fillStyle = '#000'; ctx.fillRect(0, 0, W * 0.78, H);
+    drawFit(ctx, stageEl, { x: 0, y: 0, w: W * 0.78, h: H }, false);
+    area = { x: W * 0.78 + 6, y: 0, w: W * 0.22 - 6, h: H }; cols = 1; rows = Math.max(list.length, 1);
+  } else { cols = list.length <= 1 ? 1 : list.length <= 4 ? 2 : 3; rows = Math.ceil(Math.max(list.length, 1) / cols); }
+  const gap = 6, cw = (area.w - gap * (cols - 1)) / cols;
+  let ch = (area.h - gap * (rows - 1)) / rows; if (stageEl) ch = Math.min(ch, cw * 0.75);
+  list.forEach(([id, t], i) => {
+    const r = { x: area.x + (i % cols) * (cw + gap), y: area.y + Math.floor(i / cols) * (ch + gap), w: cw, h: ch };
+    ctx.fillStyle = '#16211e'; ctx.fillRect(r.x, r.y, r.w, r.h);
+    if (t.cam && t.video.readyState >= 2) drawFit(ctx, t.video, r, !(id === 'local' && screenStream));
+    else {
+      ctx.fillStyle = '#24413a'; const rad = Math.min(r.w, r.h) * 0.18; ctx.beginPath(); ctx.arc(r.x + r.w / 2, r.y + r.h / 2, rad, 0, 7); ctx.fill();
+      ctx.fillStyle = '#d7ece6'; ctx.font = `700 ${Math.round(rad * 0.8)}px Figtree, sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.fillText(initials(t.label), r.x + r.w / 2, r.y + r.h / 2);
+    }
+    const fs = Math.max(11, Math.min(16, r.h / 12)); ctx.font = `600 ${fs}px Figtree, sans-serif`; ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
+    const lab = t.label; const tw = ctx.measureText(lab).width + 14;
+    ctx.fillStyle = 'rgba(0,0,0,.55)'; ctx.fillRect(r.x + 6, r.y + r.h - fs * 1.8 - 6, Math.min(tw, r.w - 12), fs * 1.8);
+    ctx.fillStyle = '#fff'; ctx.fillText(lab, r.x + 13, r.y + r.h - fs * 0.9 - 6, r.w - 26);
+  });
+  ctx.font = '600 13px Figtree, sans-serif'; ctx.textAlign = 'left'; ctx.textBaseline = 'top';
+  ctx.fillStyle = 'rgba(0,0,0,.5)'; ctx.fillRect(8, 8, 250, 22); ctx.fillStyle = '#fff';
+  ctx.fillText('Teleconsulta · ' + new Date().toLocaleString('pt-BR'), 14, 12);
+}
+function finishRec() {
+  if (!rec) return;
+  clearInterval(rec.timer);
+  const ext = /mp4/.test(rec.mime) ? 'mp4' : 'webm';
+  const blob = new Blob(rec.chunks, { type: rec.mime.split(';')[0] });
+  const pat = [...members.values()].find(m => m.status === 'in' && m.role === 'patient');
+  const d = new Date(rec.start);
+  const stamp = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}_${String(d.getHours()).padStart(2, '0')}h${String(d.getMinutes()).padStart(2, '0')}`;
+  const fname = `consulta_${(rec.pname || (pat ? pat.name : 'paciente')).replace(/[^\p{L}\p{N}]+/gu, '-')}_${stamp}.${ext}`;
+  saveBlob(blob, fname);
+  try { rec.ac.close(); } catch (e) {}
+  rec = null; setRec(false); relay({ type: 'rec', on: false }, null);
+  toast('Gravação salva: ' + fname, true, 7000);
+}
+function setRec(on) { recOn = on; if (callEl) callEl.querySelector('#rec-banner').hidden = !on; refreshButtons(); }
+
+/* =====================================================================
+   DOCTOR
+   ===================================================================== */
+/* ---- per-consultation links: every consultation and every guest gets its own token ---- */
+function buildLink(tok, guest) {
+  if (!linkBase()) return '';
+  const p = new URLSearchParams({ sala: cfg.id, k: tok, d: cfg.name });
+  if (guest) p.set('c', '1');
+  if (panelTopic()) p.set('b', panelTopic());
+  if (cfg.ntfyOn) p.set('n', cfg.ntfy);
+  if (cfg.turn && cfg.turn.urls) p.set('t', btoa(unescape(encodeURIComponent(JSON.stringify(cfg.turn)))));
+  return linkBase() + '?' + p.toString();
+}
+let consults = [], hist = [];
+function saveConsults() {
+  const month = 30 * 864e5;
+  consults = consults.filter(c => c.status === 'open' || Date.now() - (c.closedAt || 0) < month).slice(0, 100);
+  persist();
+}
+function findToken(tok) {
+  if (!tok) return null;
+  for (const c of consults) {
+    if (c.status !== 'open') continue;
+    if (c.ptok === tok) return { c, role: 'patient' };
+    const g = c.guests.find(x => x.tok === tok && !x.revoked);
+    if (g) return { c, role: 'guest', g };
+  }
+  return null;
+}
+function newConsult(label) {
+  const c = { id: rid(8), label: clean(label), ptok: rid(22), guests: [], created: Date.now(), status: 'open' };
+  consults.unshift(c); saveConsults(); renderConsults(); return c;
+}
+function addGuest(c) {
+  const g = { tok: rid(22), created: Date.now() };
+  c.guests.push(g); saveConsults(); renderConsults(); return g;
+}
+function kick(id, m, inCallMsg) {
+  try { m.conn.send(m.status === 'in' ? inCallMsg : { type: 'invalid' }); } catch (e) {}
+  memberGone(id, true);
+}
+function closeConsult(c) {
+  for (const [t, r] of [...recentIn]) if (r.cid === c.id) recentIn.delete(t);
+  c.status = 'closed'; c.closedAt = Date.now(); saveConsults();
+  for (const [id, m] of [...members]) if (m.cid === c.id) kick(id, m, { type: 'end' });
+  renderConsults(); renderWaiting();
+}
+function revokeGuest(c, g) {
+  recentIn.delete(g.tok);
+  g.revoked = true; saveConsults();
+  for (const [id, m] of [...members]) if (m.tok === g.tok) kick(id, m, { type: 'end', removed: true });
+  renderConsults();
+}
+const msgPatient = link => `Olá! Sua teleconsulta com ${cfg.name} será por videochamada. No horário marcado, acesse o link abaixo, informe seu nome completo e seu e-mail, CPF ou celular e aguarde na sala de espera. Este link é pessoal e vale apenas para esta consulta:\n${link}`;
+const msgGuest = link => `Você foi convidado(a) para participar de uma teleconsulta com ${cfg.name}. Acesse o link abaixo (pessoal, válido apenas para esta consulta):\n${link}`;
+function linkRow(link, waText, mailSubject) {
+  const ok = !!link;
+  const wrap = document.createElement('div'); wrap.style.cssText = 'display:flex;flex-direction:column;gap:6px';
+  const box = document.createElement('div'); box.className = 'linkbox';
+  const inp = document.createElement('input'); inp.className = 'input'; inp.readOnly = true; inp.value = link; inp.placeholder = ok ? '' : 'Link indisponível — veja o aviso acima';
+  const cp = document.createElement('button'); cp.type = 'button'; cp.className = 'btn sm'; cp.textContent = 'Copiar'; cp.disabled = !ok;
+  cp.onclick = () => copyText(link, 'Link copiado.');
+  box.append(inp, cp);
+  const row = document.createElement('div'); row.className = 'row';
+  const wa = document.createElement('a'); wa.className = 'btn sm' + (ok ? '' : ' disabled'); wa.textContent = 'WhatsApp'; wa.target = '_blank'; wa.rel = 'noopener';
+  if (ok) wa.href = 'https://wa.me/?text=' + encodeURIComponent(waText);
+  row.append(wa);
+  if (mailSubject) {
+    const ml = document.createElement('a'); ml.className = 'btn sm' + (ok ? '' : ' disabled'); ml.textContent = 'E-mail';
+    if (ok) ml.href = 'mailto:?subject=' + encodeURIComponent(mailSubject) + '&body=' + encodeURIComponent(waText);
+    row.append(ml);
+  }
+  wrap.append(box, row);
+  return { wrap, row };
+}
+/* ---- secretaries: each one gets her own signing key; her links are verified here by signature ---- */
+const minNow = () => Math.floor(Date.now() / 6e4); // secretary links are stamped with the minute they were created
+async function hmacHex(keyB64, msg) {
+  const k = await crypto.subtle.importKey('raw', b64d(keyB64), { name: 'HMAC', hash: 'SHA-256' }, false, ['sign']);
+  const s = new Uint8Array(await crypto.subtle.sign('HMAC', k, enc.encode(msg)));
+  return [...s.slice(0, 16)].map(b => b.toString(16).padStart(2, '0')).join('');
+}
+async function secTok(S, cid, g) {
+  const d = minNow().toString(36);
+  return `s.${S.sid}.${d}.${cid}.${g}.` + await hmacHex(S.key, `${S.sid}|${d}|${cid}|${g}`);
+}
+async function verifySecTok(tok) {
+  const m = /^s\.([a-z0-9]{6})\.([a-z0-9]{1,6})\.([a-z0-9]{10})\.(p|[a-z0-9]{6})\.([0-9a-f]{32})$/.exec(tok); if (!m) return null;
+  const sec = (cfg.secs || []).find(s => s.id === m[1]); if (!sec) return null;
+  const mn = parseInt(m[2], 36), now = minNow(); if (now - mn >= 60 || mn > now + 5) return null; // unused for 1 hour = expired (5 min tolerance for clock differences)
+  if (await hmacHex(sec.key, `${m[1]}|${m[2]}|${m[3]}|${m[4]}`) !== m[5]) return null;
+  return { sid: m[1], cid: m[3], g: m[4] };
+}
+async function resolveToken(tok) {
+  const hit = findToken(tok); if (hit) return hit;
+  if (!tok.startsWith('s.')) return null;
+  const v = await verifySecTok(tok); if (!v) return null;
+  let c = consults.find(x => x.id === v.cid);
+  if (c && c.status !== 'open') return null;
+  if (!c) { c = { id: v.cid, label: '', ptok: '', guests: [], created: Date.now(), status: 'open', by: v.sid }; consults.unshift(c); }
+  if (v.g === 'p') { if (c.ptok && c.ptok !== tok) return null; c.ptok = tok; saveConsults(); renderConsults(); return { c, role: 'patient' }; }
+  let g = c.guests.find(x => x.tok === tok); if (g && g.revoked) return null;
+  if (!g) { g = { tok, created: Date.now() }; c.guests.push(g); }
+  saveConsults(); renderConsults(); return { c, role: 'guest', g };
+}
+function secInvite(s) {
+  const p = { v: 1, sid: s.id, key: s.key, name: s.name, room: cfg.id, doc: cfg.name, base: linkBase(), ntfy: cfg.ntfyOn ? cfg.ntfy : '', b: panelTopic(), turn: cfg.turn || null };
+  return linkBase() + '?secretaria#s=' + b64e(enc.encode(JSON.stringify(p)));
+}
+function renderSecs() {
+  const box = $('#sec-list'); if (!box) return;
+  box.innerHTML = '';
+  const list = cfg.secs || [];
+  if (!list.length) { box.innerHTML = '<div class="empty">Nenhuma secretária adicionada.</div>'; return; }
+  for (const s of list) {
+    const card = document.createElement('div'); card.className = 'consult';
+    const head = document.createElement('div'); head.className = 'consult-head';
+    const t = document.createElement('b'); t.textContent = s.name;
+    const w = document.createElement('span'); w.className = 'small muted'; w.textContent = 'desde ' + fmtDate(s.created);
+    head.append(t, w); card.append(head);
+    const act = document.createElement('div'); act.className = 'row';
+    const sh = document.createElement('button'); sh.type = 'button'; sh.className = 'btn sm'; sh.textContent = 'Enviar acesso';
+    const rm = document.createElement('button'); rm.type = 'button'; rm.className = 'btn sm danger'; rm.textContent = 'Remover';
+    act.append(sh, rm); card.append(act);
+    sh.onclick = () => {
+      if (!linkBase()) { toast('Publique a plataforma primeiro (veja o aviso no painel).', false, 6000); return; }
+      if (card.querySelector('.linkbox')) return;
+      const link = secInvite(s);
+      const r = linkRow(link, `Olá, ${s.name}! Este é o seu acesso à plataforma de teleconsulta de ${cfg.name}, para gerar e enviar links de consulta aos pacientes. Abra no computador ou celular e crie seu PIN. Este link é pessoal — não compartilhe:\n${link}`);
+      const note = document.createElement('p'); note.className = 'small muted'; note.textContent = 'Envie somente para ela. Quem tiver este link consegue gerar links de consulta.';
+      card.append(r.wrap, note);
+    };
+    rm.onclick = () => {
+      if (!confirm(`Remover o acesso de ${s.name}?\n\nEla não poderá mais gerar links, e os links que ela já enviou deixarão de funcionar.`)) return;
+      cfg.secs = (cfg.secs || []).filter(x => x.id !== s.id);
+      for (const c of consults) if (c.by === s.id && c.status === 'open') closeConsult(c);
+      persist(); renderSecs(); renderConsults(); toast('Acesso removido.');
+    };
+    box.append(card);
+  }
+}
+function renderConsults() {
+  const box = $('#consult-list'); if (!box) return;
+  box.innerHTML = '';
+  const open = consults.filter(c => c.status === 'open');
+  if (!open.length) { box.innerHTML = '<div class="empty">Nenhum link ativo. Gere um link para cada nova consulta.</div>'; return; }
+  const live = new Set([...members.values()].filter(m => m.status === 'in').map(m => m.cid));
+  for (const c of open) {
+    const card = document.createElement('div'); card.className = 'consult' + (live.has(c.id) ? ' live' : '');
+    const head = document.createElement('div'); head.className = 'consult-head';
+    const t = document.createElement('b'); t.textContent = c.label || 'Consulta sem nome';
+    const by = c.by && (cfg.secs || []).find(s => s.id === c.by);
+    const when = document.createElement('span'); when.className = 'small muted'; when.textContent = live.has(c.id) ? 'em andamento' : (c.by ? 'enviado por ' + (by ? by.name : 'secretária') : 'criado ' + fmtDate(c.created));
+    head.append(t, when); card.append(head);
+
+    const sp = document.createElement('div'); sp.className = 'sub'; sp.textContent = 'Link do paciente'; card.append(sp);
+    if (c.ptok) { const pl = buildLink(c.ptok, false); card.append(linkRow(pl, msgPatient(pl), 'Sua teleconsulta com ' + cfg.name).wrap); }
+    else { const p = document.createElement('p'); p.className = 'small muted'; p.textContent = 'Enviado pela secretária ao paciente.'; card.append(p); }
+
+    const guests = c.guests.filter(g => !g.revoked);
+    if (guests.length) { const sg = document.createElement('div'); sg.className = 'sub'; sg.textContent = 'Convidados'; card.append(sg); }
+    guests.forEach((g, i) => {
+      const gl = buildLink(g.tok, true);
+      const r = linkRow(gl, msgGuest(gl));
+      const lab = document.createElement('span'); lab.className = 'small muted'; lab.style.alignSelf = 'center'; lab.textContent = 'Convidado ' + (i + 1);
+      const rv = document.createElement('button'); rv.type = 'button'; rv.className = 'btn sm'; rv.textContent = 'Revogar';
+      rv.onclick = () => { if (confirm('Desativar este link de convidado? Quem estiver usando será desconectado.')) revokeGuest(c, g); };
+      r.row.prepend(lab); r.row.append(rv); card.append(r.wrap);
+    });
+
+    const act = document.createElement('div'); act.className = 'row'; act.style.marginTop = '4px';
+    const ag = document.createElement('button'); ag.type = 'button'; ag.className = 'btn sm'; ag.textContent = '+ Link de convidado';
+    ag.onclick = () => { addGuest(c); toast('Novo link de convidado criado.'); };
+    const cl = document.createElement('button'); cl.type = 'button'; cl.className = 'btn sm danger'; cl.textContent = 'Encerrar links';
+    cl.onclick = () => { if (confirm('Encerrar esta consulta? O link do paciente e os dos convidados deixarão de funcionar.')) { closeConsult(c); toast('Links desativados.'); } };
+    act.append(ag, cl); card.append(act);
+    box.append(card);
+  }
+}
+function currentConsult() {
+  const m = [...members.values()].find(x => x.status === 'in' && x.role === 'patient') || [...members.values()].find(x => x.status === 'in');
+  return (m && consults.find(c => c.id === m.cid && c.status === 'open')) || null;
+}
+function inviteFromCall() {
+  const c = currentConsult();
+  if (!c) { toast('Admita o paciente primeiro — o link de convidado é criado para a consulta em andamento.', false, 6000); return; }
+  if (!linkBase()) { toast('O link de convite ainda não funciona: publique a plataforma (veja o aviso no painel).', false, 7000); return; }
+  const g = addGuest(c);
+  copyText(buildLink(g.tok, true), 'Novo link de convidado copiado. Ele vale só para esta consulta.');
+}
+
+/* =====================================================================
+   PIN + ENCRYPTED VAULT
+   The doctor's room, links and history are stored only encrypted (AES-GCM, key derived
+   from the PIN with PBKDF2). Without the PIN nothing on this device can be read.
+   ===================================================================== */
+const VAULT = 'tm_vault', ITER = 250000, AUTOLOCK_MS = 15 * 60 * 1000;
+let vaultKey = null, vaultSalt = null, locked = true, doctorStarted = false, lockMode = null, importPayload = null, lastActive = Date.now();
+const enc = new TextEncoder(), dec = new TextDecoder();
+async function sha8(t) { const d = new Uint8Array(await crypto.subtle.digest('SHA-256', enc.encode(String(t)))); return [...d.slice(0, 4)].map(b => b.toString(16).padStart(2, '0')).join(''); }
+function b64e(buf) { const u = new Uint8Array(buf); let s = ''; for (let i = 0; i < u.length; i += 0x8000) s += String.fromCharCode.apply(null, u.subarray(i, i + 0x8000)); return btoa(s).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''); }
+function b64d(str) { str = String(str).replace(/-/g, '+').replace(/_/g, '/'); while (str.length % 4) str += '='; const s = atob(str); const u = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) u[i] = s.charCodeAt(i); return u; }
+async function deriveKey(pin, salt, iter) {
+  const base = await crypto.subtle.importKey('raw', enc.encode(pin), 'PBKDF2', false, ['deriveKey']);
+  return crypto.subtle.deriveKey({ name: 'PBKDF2', salt, iterations: iter, hash: 'SHA-256' }, base, { name: 'AES-GCM', length: 256 }, false, ['encrypt', 'decrypt']);
+}
+async function seal(key, obj) { const iv = crypto.getRandomValues(new Uint8Array(12)); const ct = await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, key, enc.encode(JSON.stringify(obj))); return { iv: b64e(iv), ct: b64e(ct) }; }
+async function unseal(key, box) { return JSON.parse(dec.decode(await crypto.subtle.decrypt({ name: 'AES-GCM', iv: b64d(box.iv) }, key, b64d(box.ct)))); }
+async function openVault(pin, box = store.get(VAULT, null)) {
+  if (!box) return null;
+  const salt = b64d(box.salt), key = await deriveKey(pin, salt, box.iter || ITER);
+  try { return { key, salt, data: await unseal(key, box) }; } catch (e) { return null; }
+}
+async function setNewPin(pin) { vaultSalt = crypto.getRandomValues(new Uint8Array(16)); vaultKey = await deriveKey(pin, vaultSalt, ITER); }
+let persistChain = Promise.resolve(true);
+function persistNow() {
+  persistChain = persistChain.then(async () => {
+    if (!vaultKey || !cfg) return false;
+    const box = await seal(vaultKey, { cfg, consults, hist });
+    const v = { v: 1, salt: b64e(vaultSalt), iter: ITER, iv: box.iv, ct: box.ct };
+    store.set(VAULT, v);
+    store.set('tm_room', { id: cfg.id, turn: cfg.turn || null, w: panelTopic() }); // lets the room come online after a reload, before the PIN
+    const back = store.get(VAULT, null);
+    return !!back && back.ct === v.ct;
+  }).catch(() => false);
+  return persistChain;
+}
+function persist() { persistNow().then(ok => { if (!ok && cfg) toast('Atenção: não foi possível salvar os dados neste navegador.', false, 7000); }); }
+function dropLegacy() { ['tm_cfg', 'tm_consults', 'tm_hist'].forEach(k => { try { localStorage.removeItem(k); } catch (e) {} }); }
+function pinProblem(p, p2) {
+  if (p.length < 6) return 'O PIN precisa ter no mínimo 6 dígitos.';
+  if (/^(.)\1+$/.test(p) || '01234567890'.includes(p) || '09876543210'.includes(p)) return 'PIN muito fácil. Evite sequências (123456) e números repetidos.';
+  if (p2 !== undefined && p !== p2) return 'Os dois PINs digitados não são iguais.';
+  return '';
+}
+function mergeData(a, b) {
+  const map = new Map((a.consults || []).map(c => [c.id, c]));
+  for (const c of b.consults || []) {
+    const x = map.get(c.id); if (!x) { map.set(c.id, c); continue; }
+    if (c.status === 'closed') { x.status = 'closed'; x.closedAt = Math.max(x.closedAt || 0, c.closedAt || 0); }
+    for (const g of c.guests || []) { const y = x.guests.find(z => z.tok === g.tok); if (!y) x.guests.push(g); else if (g.revoked) y.revoked = true; }
+    if (!x.label && c.label) x.label = c.label;
+  }
+  const seen = new Set();
+  const h = [...(a.hist || []), ...(b.hist || [])].filter(e => { const k = e.t + '|' + e.name; if (seen.has(k)) return false; seen.add(k); return true; }).sort((p, q) => q.t - p.t).slice(0, 60);
+  return { cfg: b.cfg || a.cfg, consults: [...map.values()].sort((p, q) => q.created - p.created), hist: h };
+}
+
+function openLock(mode, payload) {
+  lockMode = mode; importPayload = payload || null; locked = true;
+  const L = {
+    unlock: ['Painel bloqueado', 'Digite seu PIN para abrir o painel.', 'Entrar'],
+    'sec-setup': ['Acesso da secretária', 'Bem-vinda! Crie um PIN de no mínimo 6 dígitos para proteger seu acesso neste aparelho. Ele será pedido sempre que você abrir a plataforma.', 'Criar PIN e entrar'],
+    'sec-unlock': ['Acesso bloqueado', 'Digite seu PIN para gerar links de consulta.', 'Entrar'],
+    create: ['Crie seu PIN', 'Agora o painel é protegido por PIN. Crie um PIN de no mínimo 6 dígitos — ele será pedido sempre que o painel for aberto, em qualquer aparelho.', 'Criar PIN e entrar'],
+    import: ['Abrir sua sala neste aparelho', 'Digite o PIN do seu painel para trazer sua sala, os links ativos e o histórico para este aparelho.', 'Abrir sala aqui']
+  }[mode];
+  $('#lk-title').textContent = L[0]; $('#lk-lead').textContent = L[1]; $('#lk-go').textContent = L[2];
+  const newPin = mode === 'create' || mode === 'sec-setup';
+  $('#lk-pin2-f').hidden = !newPin; $('#lk-pin2').required = newPin;
+  $('#lk-pin').autocomplete = newPin ? 'new-password' : 'current-password';
+  $('#lk-forgot').hidden = mode !== 'unlock' && mode !== 'sec-unlock';
+  $('#lk-pin').value = ''; $('#lk-pin2').value = ''; $('#lk-err').hidden = true;
+  if (!doctorStarted && !secStarted) for (const s of ['#s-landing', '#s-setup', '#s-doctor', '#s-sec', '#s-join', '#s-wait', '#s-ended']) $(s).hidden = true;
+  $('#s-lock').hidden = false; updateLockWaiting(); refreshSoundHint();
+  setTimeout(() => $('#lk-pin').focus(), 60);
+}
+function lockErr(t) { const e = $('#lk-err'); e.textContent = t; e.hidden = false; $('#lk-pin').select(); }
+function updateLockWaiting() {
+  const n = [...members.values()].filter(m => m.status === 'waiting').length + pendingJoins.size + stuckArrivals().length, b = $('#lk-waiting');
+  const on = !!(peer && peer.open && ROLE === 'doctor' && doctorRoomId);
+  $('#lk-online').hidden = !on || $('#s-lock').hidden || lockMode !== 'unlock';
+  b.hidden = !n || $('#s-lock').hidden;
+  b.querySelector('span').textContent = n === 1 ? '1 pessoa aguardando na sala de espera' : `${n} pessoas aguardando na sala de espera`;
+}
+function failState() { return store.get('tm_lockfail', { n: 0, until: 0 }); }
+function registerFail() {
+  const f = failState(); f.n++;
+  f.until = f.n >= 5 ? Date.now() + Math.min(15 * 60000, 30000 * 2 ** (f.n - 5)) : 0;
+  store.set('tm_lockfail', f);
+  return f.n >= 5 ? `PIN incorreto. Por segurança, aguarde ${Math.ceil((f.until - Date.now()) / 1000)} segundos para tentar de novo.` : `PIN incorreto. Tentativas restantes antes de uma pausa: ${5 - f.n}.`;
+}
+function unlockDone() {
+  store.set('tm_lockfail', { n: 0, until: 0 });
+  locked = false; lastActive = Date.now();
+  $('#s-lock').hidden = true;
+  if (!doctorStarted) initDoctor(); else renderWaiting();
+}
+function lockPanel() {
+  if (secStarted && !locked) { openLock('sec-unlock'); return; }
+  if (!doctorStarted || locked) return;
+  if (inCall) { toast('Encerre a consulta antes de bloquear o painel.'); return; }
+  if (typeof ST !== 'undefined' && ST.rec) { toast('Finalize a gravação antes de bloquear o painel.'); return; }
+  if (!$('#studio').hidden) { releaseStudio(); $('#studio').hidden = true; }
+  document.body.classList.remove('drawer');
+  openLock('unlock');
+}
+function initLock() {
+  let busy = false;
+  $('#lock-form').onsubmit = async e => {
+    e.preventDefault(); if (busy) return;
+    unlockAudio(); // typing the PIN is a user gesture: enables the arrival sound right away
+    if (!window.crypto || !crypto.subtle) { lockErr('Abra a plataforma pelo endereço seguro (https://…) para usar o PIN.'); return; }
+    const f = failState();
+    if (lockMode !== 'create' && lockMode !== 'sec-setup' && Date.now() < f.until) { lockErr(`Muitas tentativas. Aguarde ${Math.ceil((f.until - Date.now()) / 1000)} segundos.`); return; }
+    const pin = $('#lk-pin').value, btn = $('#lk-go'), label = btn.textContent;
+    busy = true; btn.disabled = true; btn.textContent = 'Verificando…';
+    try {
+      if (lockMode === 'sec-setup') {
+        const err = pinProblem(pin, $('#lk-pin2').value); if (err) { lockErr(err); return; }
+        let S;
+        try { S = JSON.parse(dec.decode(b64d(importPayload))); if (!S.sid || !S.key || !S.room || !S.base) throw 0; }
+        catch (x) { lockErr('Link de acesso incompleto. Peça ao médico para enviar o acesso de novo e abra o link inteiro.'); return; }
+        if (store.get(SECV, null) && !confirm('Este aparelho já tem um acesso de secretária salvo. Substituir por este?')) return;
+        secData = { sec: S, list: [] };
+        secSalt = crypto.getRandomValues(new Uint8Array(16)); secKey = await deriveKey(pin, secSalt, ITER);
+        if (!(await persistSec())) { lockErr('Não foi possível salvar neste navegador. Use uma janela normal (não anônima).'); return; }
+        try { history.replaceState(null, '', location.pathname + '?secretaria'); } catch (x) {}
+        startSecretary();
+      } else if (lockMode === 'sec-unlock') {
+        const r = await openVault(pin, store.get(SECV, null));
+        if (!r) { lockErr(registerFail()); return; }
+        store.set('tm_lockfail', { n: 0, until: 0 });
+        if (!secStarted) { secKey = r.key; secSalt = r.salt; secData = r.data; }
+        startSecretary();
+      } else if (lockMode === 'unlock') {
+        const r = await openVault(pin);
+        if (!r) { lockErr(registerFail()); return; }
+        if (!doctorStarted) { vaultKey = r.key; vaultSalt = r.salt; cfg = r.data.cfg; consults = r.data.consults || []; hist = r.data.hist || []; }
+        unlockDone();
+      } else if (lockMode === 'create') {
+        const err = pinProblem(pin, $('#lk-pin2').value); if (err) { lockErr(err); return; }
+        cfg = store.get('tm_cfg', null); consults = store.get('tm_consults', []); hist = store.get('tm_hist', []);
+        await setNewPin(pin);
+        if (!(await persistNow())) { lockErr('Não foi possível salvar neste navegador. Use uma janela normal (não anônima).'); return; }
+        dropLegacy(); unlockDone(); toast('PIN criado. Seu painel agora está protegido.', true);
+      } else {
+        let box;
+        try { box = JSON.parse(dec.decode(b64d(importPayload))); if (!box.salt || !box.ct) throw 0; }
+        catch (x) { lockErr('Link de transferência incompleto. Gere um novo no painel do outro aparelho e copie o link inteiro.'); return; }
+        const r = await openVault(pin, box);
+        if (!r || !r.data || !r.data.cfg) { lockErr(registerFail()); return; }
+        let data = r.data;
+        const local = store.get(VAULT, null);
+        if (local) {
+          const lr = await openVault(pin, local);
+          if (lr && lr.data.cfg && lr.data.cfg.id === data.cfg.id) data = mergeData(lr.data, data);
+          else if (!confirm('Este aparelho já tem outra sala salva' + (lr ? '' : ' (com outro PIN)') + '.\n\nSubstituir pela sala que você está trazendo? Os links e o histórico da sala atual deste aparelho serão apagados.')) return;
+        } else if (store.get('tm_cfg', null) && !confirm('Este aparelho já tem uma sala antiga (sem PIN). Substituir pela sala que você está trazendo?')) return;
+        cfg = data.cfg; consults = data.consults || []; hist = data.hist || []; vaultKey = r.key; vaultSalt = r.salt;
+        if (!(await persistNow())) { lockErr('Não foi possível salvar neste navegador. Use uma janela normal (não anônima).'); return; }
+        dropLegacy();
+        try { history.replaceState(null, '', location.pathname); } catch (x) {}
+        unlockDone(); toast('Sala aberta neste aparelho. Seus links ativos funcionam aqui.', true, 7000);
+      }
+    } finally { busy = false; btn.disabled = false; if (btn.textContent === 'Verificando…') btn.textContent = label; }
+  };
+  $('#lk-forgot').onclick = () => {
+    if (lockMode === 'sec-unlock') {
+      if (!confirm('Sem o PIN não é possível abrir este acesso.\n\nApagar o acesso deste aparelho? Depois, peça ao médico para enviar seu acesso de novo.')) return;
+      try { localStorage.removeItem(SECV); localStorage.removeItem('tm_lockfail'); } catch (e) {}
+      $('#s-lock').hidden = true; show('#s-landing'); return;
+    }
+    if (!confirm('Sem o PIN não é possível abrir esta sala — nem nós conseguimos recuperá-lo.\n\nVocê pode APAGAR a sala deste aparelho e criar uma nova. Os links ativos e o histórico deste aparelho serão perdidos.\n\n(Se o painel ainda estiver aberto e desbloqueado em outro aparelho, prefira trocar o PIN por lá, em Configurações.)\n\nApagar a sala deste aparelho?')) return;
+    if (!confirm('Tem certeza? Esta ação não pode ser desfeita.')) return;
+    [VAULT, 'tm_room', 'tm_cfg', 'tm_consults', 'tm_hist', 'tm_lockfail'].forEach(k => { try { localStorage.removeItem(k); } catch (e) {} });
+    location.replace(location.pathname + '?painel');
+  };
+  ['pointerdown', 'keydown', 'touchstart', 'wheel'].forEach(ev => addEventListener(ev, () => { lastActive = Date.now(); }, { passive: true, capture: true }));
+  setInterval(() => {
+    if (!(doctorStarted || secStarted) || locked || inCall || rec || (typeof ST !== 'undefined' && ST.rec)) return;
+    if (Date.now() - lastActive > AUTOLOCK_MS) lockPanel();
+  }, 30000);
+}
+
+/* =====================================================================
+   SECRETARY — only generates and sends consultation / guest links.
+   Her device never joins the room: it has no waiting room, calls, history or settings.
+   ===================================================================== */
+const SECV = 'tm_sec';
+let secKey = null, secSalt = null, secData = null, secStarted = false;
+let secChain = Promise.resolve(true);
+function persistSec() {
+  secChain = secChain.then(async () => {
+    if (!secKey || !secData) return false;
+    const cut = Date.now() - 31 * 864e5;
+    secData.list = (secData.list || []).filter(x => x.created > cut).slice(0, 100);
+    const box = await seal(secKey, secData);
+    const v = { v: 1, salt: b64e(secSalt), iter: ITER, iv: box.iv, ct: box.ct };
+    store.set(SECV, v); const back = store.get(SECV, null);
+    return !!back && back.ct === v.ct;
+  }).catch(() => false);
+  return secChain;
+}
+function startSecretary() {
+  store.set('tm_lockfail', { n: 0, until: 0 });
+  locked = false; lastActive = Date.now(); $('#s-lock').hidden = true;
+  const S = secData.sec;
+  // Only what is needed to build links — nothing else of the doctor's panel exists on this device.
+  cfg = { id: S.room, name: S.doc, publicUrl: S.base, ntfyOn: !!S.ntfy, ntfy: S.ntfy || '', bt: S.b || '', turn: S.turn || null };
+  document.title = 'Links de teleconsulta · ' + S.doc;
+  if (secStarted) { renderSecList(); return; }
+  secStarted = true;
+  setInterval(() => { if (!locked) renderSecList(); }, 60000); // keeps the '1º acesso até' times current
+  show('#s-sec');
+  $('#sc-doc').textContent = 'Teleconsulta · ' + S.doc;
+  $('#sc-me').textContent = 'Acesso da secretária: ' + S.name;
+  $('#sc-lock').onclick = lockPanel;
+  $('#sc-new').onsubmit = async e => {
+    e.preventDefault();
+    const cid = rid(10);
+    const item = { cid, label: clean($('#sc-label').value), ptok: await secTok(S, cid, 'p'), guests: [], created: Date.now() };
+    secData.list.unshift(item); $('#sc-label').value = '';
+    const ok = await persistSec(); renderSecList();
+    if (!ok) toast('Atenção: não foi possível salvar neste navegador.', false, 7000);
+    copyText(buildLink(item.ptok, false), 'Link exclusivo criado e copiado. Envie ao paciente.');
+  };
+  renderSecList();
+}
+function renderSecList() {
+  const box = $('#sc-list'); box.innerHTML = '';
+  const list = secData.list || [];
+  if (!list.length) { box.innerHTML = '<div class="empty">Nenhum link gerado ainda.</div>'; return; }
+  for (const it of list) {
+    const card = document.createElement('div'); card.className = 'consult';
+    const head = document.createElement('div'); head.className = 'consult-head';
+    const t = document.createElement('b'); t.textContent = it.label || 'Consulta sem nome';
+    const w = document.createElement('span'); w.className = 'small muted'; const lim = it.created + 60 * 60000; w.textContent = Date.now() < lim ? '1º acesso até ' + hhmm(lim) : 'prazo de 1º acesso terminou às ' + hhmm(lim); if (Date.now() >= lim) w.style.color = 'var(--warn)';
+    head.append(t, w); card.append(head);
+    const sp = document.createElement('div'); sp.className = 'sub'; sp.textContent = 'Link do paciente'; card.append(sp);
+    const pl = buildLink(it.ptok, false);
+    card.append(linkRow(pl, msgPatient(pl), 'Sua teleconsulta com ' + cfg.name).wrap);
+    if (it.guests.length) { const sg = document.createElement('div'); sg.className = 'sub'; sg.textContent = 'Convidados'; card.append(sg); }
+    it.guests.forEach((g, i) => {
+      const gl = buildLink(g.tok, true), r = linkRow(gl, msgGuest(gl));
+      const lab = document.createElement('span'); lab.className = 'small muted'; lab.style.alignSelf = 'center'; lab.textContent = 'Convidado ' + (i + 1);
+      r.row.prepend(lab); card.append(r.wrap);
+    });
+    const ag = document.createElement('button'); ag.type = 'button'; ag.className = 'btn sm'; ag.textContent = '+ Link de convidado'; ag.style.alignSelf = 'flex-start';
+    ag.onclick = async () => {
+      it.guests.push({ tok: await secTok(secData.sec, it.cid, rid(6)), created: Date.now() });
+      await persistSec(); renderSecList(); toast('Novo link de convidado criado.');
+    };
+    card.append(ag); box.append(card);
+  }
+}
+
+function initDoctor() {
+  if (!cfg || !cfg.id) {
+    show('#s-setup');
+    // Paste a transfer link (from any address of the site) to bring the existing room here.
+    $('#su-xfer-go').onclick = () => {
+      const v = $('#su-xfer').value.trim(), e = $('#su-xfer-err');
+      const t = (v.match(/[#&?]t=([\w-]+)/) || [])[1], sv = (v.match(/[#&]s=([\w-]+)/) || [])[1];
+      if (t) { e.hidden = true; openLock('import', t); return; }
+      if (sv) { e.hidden = true; openLock('sec-setup', sv); return; }
+      e.textContent = 'Este não é um link de transferência. Gere-o no aparelho onde o painel já abre (Configurações → Usar em outro aparelho) e cole o link inteiro.';
+      e.hidden = false;
+    };
+    $('#setup-form').onsubmit = async e => {
+      e.preventDefault();
+      const err = $('#su-err'); err.hidden = true;
+      if (!window.crypto || !crypto.subtle) { err.textContent = 'Abra a plataforma pelo endereço seguro (https://…) para criar o PIN.'; err.hidden = false; return; }
+      const p = pinProblem($('#su-pin').value, $('#su-pin2').value);
+      if (p) { err.textContent = p; err.hidden = false; return; }
+      cfg = { id: 'tcons-' + rid(14), name: clean($('#su-name').value), spec: clean($('#su-spec').value), ntfy: 'tcons-' + rid(16), ntfyOn: false, turn: null };
+      consults = []; hist = [];
+      await setNewPin($('#su-pin').value);
+      if (!(await persistNow())) { cfg = null; err.textContent = 'Não foi possível salvar a sala neste navegador (modo anônimo?). Use uma janela normal.'; err.hidden = false; return; }
+      dropLegacy(); locked = false; lastActive = Date.now();
+      initDoctor();
+    };
+    return;
+  }
+  if (doctorStarted) return;
+  doctorStarted = true; locked = false;
+  store.set('tm_room', { id: cfg.id, turn: cfg.turn || null, w: panelTopic() });
+  show('#s-doctor');
+  document.title = 'Teleconsulta · ' + cfg.name;
+  renderDoctorInfo(); renderWaiting(); renderHistory();
+
+  $('#new-consult').onsubmit = e => {
+    e.preventDefault();
+    const c = newConsult($('#nc-label').value); $('#nc-label').value = '';
+    const l = buildLink(c.ptok, false);
+    if (l) copyText(l, 'Link exclusivo criado e copiado. Envie ao paciente.'); else toast('Link criado, mas só funcionará depois de publicar a plataforma.', false, 6000);
+  };
+  $('#enter-room').onclick = enterRoomDoctor;
+  $('#url-warn-fix').onclick = () => { cfg.publicUrl = ''; persist(); renderDoctorInfo(); toast('Pronto: os novos links usam ' + location.origin + '.', true, 6000); };
+  $('#cf-panel-copy').onclick = () => $('#cf-panel').value ? copyText($('#cf-panel').value, 'Endereço do painel copiado.') : toast('Publique a plataforma primeiro.');
+  if (qs.has('painel')) { try { history.replaceState(null, '', location.pathname); } catch (e) {} }
+  $('#drawer-close').onclick = () => document.body.classList.remove('drawer');
+  $('#notif-btn').onclick = async () => {
+    unlockAudio();
+    if (!('Notification' in window)) { toast('Este navegador não suporta avisos. Os avisos sonoros e na tela continuam funcionando.'); return; }
+    const p = await Notification.requestPermission(); renderNotifBtn();
+    if (p === 'granted') new Notification('Avisos ativados', { body: 'Você será avisado quando um paciente entrar na sala de espera.' });
+  };
+  $('#ntfy-on').onchange = e => { cfg.ntfyOn = e.target.checked; persist(); renderDoctorInfo(); };
+  $('#lock-btn').onclick = lockPanel;
+  $('#ck-hide').onclick = () => { cfg.ckHidden = true; persist(); renderChecklist(); };
+  // Remember which panel sections were left open (per device convenience).
+  const accOpen = store.get('tm_acc', {});
+  document.querySelectorAll('details.acc').forEach(d => { if (accOpen[d.id]) d.open = true; d.addEventListener('toggle', () => { const o = store.get('tm_acc', {}); o[d.id] = d.open; store.set('tm_acc', o); }); });
+  $('#ntfy-on').addEventListener('change', renderChecklist);
+  renderSecs();
+  $('#sec-add').onsubmit = e => {
+    e.preventDefault();
+    const name = clean($('#sec-name').value, 60); if (!name) return;
+    const s = { id: rid(6), name, key: b64e(crypto.getRandomValues(new Uint8Array(32))), created: Date.now() };
+    cfg.secs = [...(cfg.secs || []), s]; persist(); $('#sec-name').value = ''; renderSecs();
+    toast(`${name} adicionada. Toque em “Enviar acesso” para mandar o link dela.`, true, 6000);
+  };
+  $('#cf-pin-save').onclick = async () => {
+    const o = $('#cf-pin-old').value, n = $('#cf-pin-new').value, n2 = $('#cf-pin-new2').value;
+    if (!(await openVault(o))) { toast('PIN atual incorreto.'); return; }
+    const p = pinProblem(n, n2); if (p) { toast(p, false, 6000); return; }
+    await setNewPin(n);
+    if (await persistNow()) { ['#cf-pin-old', '#cf-pin-new', '#cf-pin-new2'].forEach(s => $(s).value = ''); $('#cf-xfer-out').hidden = true; toast('PIN alterado. Use o novo PIN a partir de agora.', true); }
+    else toast('Não foi possível salvar o novo PIN.');
+  };
+  $('#cf-xfer').onclick = async () => {
+    if (!linkBase()) { toast('Publique a plataforma primeiro (veja o aviso no painel).', false, 6000); return; }
+    await persistNow();
+    const v = store.get(VAULT, null); if (!v) return;
+    const link = linkBase() + '?painel#t=' + b64e(enc.encode(JSON.stringify(v)));
+    $('#cf-xfer-link').value = link; $('#cf-xfer-out').hidden = false;
+    $('#cf-xfer-share').hidden = !navigator.share;
+  };
+  $('#cf-xfer-copy').onclick = () => copyText($('#cf-xfer-link').value, 'Link de transferência copiado. Abra-o no outro aparelho e digite seu PIN.');
+  $('#cf-xfer-share').onclick = () => navigator.share({ title: 'Minha sala de teleconsulta', text: 'Abrir minha sala em outro aparelho (uso pessoal):', url: $('#cf-xfer-link').value }).catch(() => {});
+  $('#ntfy-test').onclick = () => sendNtfy(cfg.ntfy, 'Teste: seus avisos de teleconsulta estão funcionando.').then(ok => toast(ok ? 'Aviso de teste enviado.' : 'Não foi possível enviar o aviso de teste.'));
+  $('#hist-clear').onclick = () => { if (confirm('Apagar o histórico de atendimentos deste navegador?')) { hist = []; persist(); renderHistory(); } };
+  $('#cf-save').onclick = () => {
+    cfg.name = clean($('#cf-name').value) || cfg.name; cfg.spec = clean($('#cf-spec').value);
+    const pu = $('#cf-url').value.trim();
+    if (pu && !normUrl(pu)) { toast('Endereço público inválido. Exemplo: https://minha-teleconsulta.netlify.app'); return; }
+    cfg.publicUrl = normUrl(pu);
+    const u = clean($('#cf-turn').value, 300);
+    const before = JSON.stringify(cfg.turn || null);
+    cfg.turn = u ? { urls: u, username: clean($('#cf-tu').value, 120), credential: $('#cf-tp').value.slice(0, 120) } : null;
+    const turnChanged = before !== JSON.stringify(cfg.turn || null);
+    persistNow().then(ok => {
+      renderDoctorInfo();
+      if (!ok) { toast('Atenção: não foi possível salvar os dados neste navegador.', false, 7000); return; }
+      toast('Configurações salvas. Os links foram atualizados.');
+      // The connection settings are read when the room starts: reload so the new server is used.
+      if (turnChanged && !inCall && confirm('Servidor de conexão salvo.\n\nPara ativá-lo, a página precisa ser recarregada (depois digite seu PIN). Recarregar agora?')) location.reload();
+      else if (turnChanged) toast('O servidor de conexão será usado depois que você recarregar a página.', false, 8000);
+    });
+  };
+  document.addEventListener('pointerdown', unlockAudio, { once: true });
+  initStudio();
+  ensureDoctorPeer(cfg.id);
+  startArrivalFeed(panelTopic());
+  // People who reached the waiting room while the panel was locked are shown now.
+  for (const [, p] of [...pendingJoins]) if (p.conn.open) onDoctorData(p.conn, p.msg);
+  pendingJoins.clear();
+}
+function renderDoctorInfo() {
+  $('#d-name').textContent = cfg.name; $('#d-spec').textContent = cfg.spec || ''; $('#app-ver').textContent = APP_VERSION;
+  const ok = !!linkBase();
+  $('#link-warn').hidden = ok;
+  let oldUrl = false;
+  try { oldUrl = !EMBEDDED && !!cfg.publicUrl && new URL(cfg.publicUrl).origin !== location.origin; } catch (e) {}
+  $('#url-warn').hidden = !oldUrl;
+  if (oldUrl) $('#url-warn-text').textContent = `Configurações → Endereço público está como ${cfg.publicUrl}, mas você está usando ${location.origin}. Os pacientes receberiam links do endereço antigo.`;
+  renderConsults();
+  $('#cf-panel').value = linkBase() ? linkBase() + '?painel' : '';
+  $('#cf-url').value = cfg.publicUrl || '';
+  $('#ntfy-on').checked = !!cfg.ntfyOn; $('#ntfy-help').hidden = !cfg.ntfyOn; $('#ntfy-topic').textContent = cfg.ntfy;
+  $('#cf-name').value = cfg.name; $('#cf-spec').value = cfg.spec || '';
+  $('#cf-turn').value = (cfg.turn && cfg.turn.urls) || ''; $('#cf-tu').value = (cfg.turn && cfg.turn.username) || ''; $('#cf-tp').value = (cfg.turn && cfg.turn.credential) || '';
+  renderNotifBtn();
+}
+function renderNotifBtn() {
+  const b = $('#notif-btn'); const p = ('Notification' in window) ? Notification.permission : 'unsupported';
+  b.textContent = p === 'granted' ? '✓ Avisos do navegador ativados' : p === 'denied' ? 'Avisos bloqueados — libere nas configurações do navegador' : 'Ativar avisos no navegador';
+  b.disabled = p === 'granted';
+  renderChecklist();
+}
+function openAcc(id, focusSel) { const d = $(id); d.open = true; d.scrollIntoView({ behavior: 'smooth', block: 'start' }); if (focusSel) setTimeout(() => $(focusSel).focus(), 350); }
+// Short to-do list so nothing important for reliability is forgotten; hides itself when done.
+function renderChecklist() {
+  const box = $('#setup-check'); if (!box || !cfg) return;
+  const perm = ('Notification' in window) ? Notification.permission : 'unsupported';
+  const items = [
+    { ok: !!linkBase(), t: 'Publicar a plataforma (para os links abrirem)', go: () => $('#link-warn').scrollIntoView({ behavior: 'smooth' }) },
+    { ok: perm === 'granted' || perm === 'unsupported', t: 'Ativar avisos no navegador', go: () => { openAcc('#acc-notif'); $('#notif-btn').click(); } },
+    { ok: !!cfg.ntfyOn, t: 'Receber avisos também no celular', go: () => openAcc('#acc-notif', '#ntfy-on') },
+    { ok: !!(cfg.turn && cfg.turn.urls), t: 'Servidor de conexão (melhora o vídeo em redes 4G/5G)', go: () => openAcc('#acc-cfg', '#cf-turn') }
+  ];
+  const done = items.filter(i => i.ok).length;
+  box.hidden = done === items.length || !!cfg.ckHidden;
+  $('#ck-title').textContent = `Deixe tudo pronto (${done} de ${items.length})`;
+  const list = $('#ck-list'); list.innerHTML = '';
+  for (const it of items) {
+    const b = document.createElement('button'); b.type = 'button'; b.className = 'ck-item' + (it.ok ? ' done' : '');
+    const i = document.createElement('i'); i.textContent = it.ok ? '✓' : '';
+    const sp = document.createElement('span'); sp.innerHTML = it.ok ? '' : '<u></u>'; (it.ok ? sp : sp.firstChild).textContent = it.t;
+    b.append(i, sp); if (!it.ok) b.onclick = it.go; list.append(b);
+  }
+}
+function setOnline(on, text) {
+  const el = $('#d-online'); el.classList.toggle('on', on);
+  el.querySelector('span').textContent = text || (on ? 'Sala online' : 'Reconectando…');
+}
+function startDoctorPeer(id) {
+  if (peer && !peer.destroyed && peer.id === id) return;
+  if (peer && !peer.destroyed) { try { peer.destroy(); } catch (e) {} }
+  const p = new Peer(id, { config: iceConfig(), debug: 0 }); peer = p;
+  p.on('open', () => { dupWarned = false; setOnline(true); updateLockWaiting(); refreshSoundHint(); });
+  p.on('connection', conn => {
+    conn.on('data', d => onDoctorData(conn, d));
+    conn.on('close', () => { pendingJoins.delete(conn.peer); memberGone(conn.peer); updateLockWaiting(); });
+    conn.on('error', () => {});
+  });
+  p.on('call', call => call.close());
+  p.on('disconnected', () => { setOnline(false); updateLockWaiting(); });
+  p.on('error', e => {
+    if (e.type === 'unavailable-id') {
+      setOnline(false, 'Sala aberta em outro aparelho ou aba');
+      if (!dupWarned) { dupWarned = true; toast('Sua sala já está aberta em outra aba ou aparelho. Feche a outra — esta assume a sala automaticamente.', false, 10000); }
+    } else if (['network', 'server-error', 'socket-error', 'socket-closed'].includes(e.type)) setOnline(false);
+  });
+}
+// Keeps the room reachable: reconnects after network drops, sleep, or a server hiccup — not just once.
+function ensureDoctorPeer(id) {
+  doctorRoomId = id; startDoctorPeer(id);
+  if (ensureDoctorPeer.t) return;
+  const check = () => {
+    if (!doctorRoomId) return;
+    if (!peer || peer.destroyed) startDoctorPeer(doctorRoomId);
+    else if (peer.disconnected) { try { peer.reconnect(); } catch (e) {} }
+  };
+  ensureDoctorPeer.t = setInterval(check, 5000);
+  addEventListener('online', check);
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) check(); });
+}
+// Sends now, or as soon as the connection finishes opening (never silently lost).
+function safeSend(conn, msg) {
+  const go = () => { try { conn.send(msg); } catch (e) {} };
+  if (conn.open) go(); else conn.on('open', go);
+}
+function onDoctorData(conn, msg) {
+  if (!msg || typeof msg !== 'object') return;
+  const seen = members.get(conn.peer); if (seen) seen.lastSeen = Date.now();
+  if (msg.type === 'pong') { if (seen) seen.hb = true; return; }
+  if (msg.type === 'join' && !cfg) {
+    // Panel still locked after a reload: keep the person waiting and alert the doctor; shown after the PIN.
+    if (!pendingJoins.has(conn.peer)) notifyDoctor('', msg.role === 'guest' ? 'guest' : 'patient');
+    pendingJoins.set(conn.peer, { conn, msg });
+    safeSend(conn, { type: 'queued' });
+    updateLockWaiting(); return;
+  }
+  const id = conn.peer, m = members.get(id);
+  if (msg.type === 'join') {
+    const tok = clean(msg.k, 120);
+    resolveToken(tok).then(hit => onJoin(conn, msg, tok, hit), () => onJoin(conn, msg, tok, null));
+    return;
+  }
+  if (msg.type === 'leave') { if (m) recentIn.delete(m.tok); memberGone(id); return; }
+  if (RELAY.has(msg.type) && m && m.status === 'in') { msg.from = id; handleShared(msg); relay(msg, id); }
+}
+setInterval(() => {
+  if (ROLE !== 'doctor') return;
+  const now = Date.now();
+  for (const [id, m] of [...members]) {
+    if (!m.conn.open) continue;
+    try { m.conn.send({ type: 'ping' }); } catch (e) {}
+    if (m.status === 'in') recentIn.set(m.tok, { cid: m.cid, until: now + 15 * 60000 });
+    if (m.hb && now - (m.lastSeen || now) > 30000) { try { m.conn.close(); } catch (e) {} memberGone(id); } // silent for 30 s: drop it; the patient reconnects by itself
+  }
+  for (const [t, r] of [...recentIn]) if (r.until < now) recentIn.delete(t);
+}, 5000);
+function onJoin(conn, msg, tok, hit) {
+  const id = conn.peer;
+  {
+    if (!hit) { safeSend(conn, { type: 'invalid' }); setTimeout(() => { try { conn.close(); } catch (e) {} }, 2500); return; }
+    const name = clean(msg.name) || 'Paciente', role = hit.role; // role comes from the token, never from the visitor
+    const prev = members.get(id);
+    if (prev && prev.status === 'in') { relay({ type: 'peer-left', id }, id); endCall(id); removeTile(id); }
+    if (!hit.c.label && role === 'patient') { hit.c.label = name; saveConsults(); renderConsults(); }
+    members.set(id, { conn, name, email: clean(msg.email, 120), role, cid: hit.c.id, tok, status: 'waiting', since: Date.now() });
+    safeSend(conn, { type: 'queued' }); // confirms to the patient that the doctor's panel received them
+    names.set(id, name);
+    sha8(tok).then(h => { const mm = members.get(id); if (mm) mm.h = h; arrivals.delete(h); renderWaiting(); });
+    const r = recentIn.get(tok);
+    if (r && r.until > Date.now() && inCall) { // dropped a moment ago: back into the consultation, no click needed
+      renderWaiting(); toast(`${name} reconectou e voltou à consulta.`, true); admit(id); return;
+    }
+    renderWaiting(); logHistory(name, clean(msg.email, 120), role); notifyDoctor(name, role);
+  }
+}
+function memberGone(id, quiet) {
+  const m = members.get(id); if (!m) return;
+  members.delete(id);
+  if (m.status === 'in') { relay({ type: 'peer-left', id }, null); endCall(id); removeTile(id); if (!quiet) toast(m.name + (recentIn.has(m.tok) ? ' perdeu a conexão. Se voltar em até 15 minutos, entra de novo na consulta automaticamente.' : ' saiu da consulta.'), false, 6000); }
+  renderWaiting();
+}
+function renderWaiting() {
+  const box = $('#waiting-list'); if (!box) return;
+  box.innerHTML = '';
+  const arr = [...members.entries()].sort((a, b) => (a[1].status === 'waiting' ? 0 : 1) - (b[1].status === 'waiting' ? 0 : 1) || a[1].since - b[1].since);
+  if (!arr.length) box.innerHTML = '<div class="empty">Ninguém aguardando no momento.</div>';
+  for (const [id, m] of arr) {
+    const el = document.createElement('div'); el.className = 'item' + (m.status === 'waiting' ? ' waiting' : '');
+    const meta = document.createElement('div'); meta.className = 'meta';
+    const b = document.createElement('b'); b.textContent = m.name;
+    const cc = consults.find(c => c.id === m.cid);
+    const s = document.createElement('span'); s.textContent = (m.email || '') + ' · ' + (m.status === 'waiting' ? 'aguardando desde ' + hhmm(m.since) : 'em consulta') + (cc && cc.label && cc.label !== m.name ? ' · link de ' + cc.label : '');
+    meta.append(b, s);
+    const tag = document.createElement('span'); tag.className = 'tag'; tag.textContent = m.role === 'guest' ? 'Convidado' : 'Paciente';
+    el.append(meta, tag);
+    if (m.status === 'waiting') {
+      const ok = document.createElement('button'); ok.className = 'btn sm primary'; ok.type = 'button'; ok.textContent = 'Admitir'; ok.onclick = () => admit(id);
+      const no = document.createElement('button'); no.className = 'btn sm'; no.type = 'button'; no.textContent = '✕'; no.title = 'Recusar';
+      no.onclick = () => { if (confirm('Remover ' + m.name + ' da sala de espera?')) { try { m.conn.send({ type: 'reject' }); } catch (e) {} members.delete(id); renderWaiting(); } };
+      el.append(ok, no);
+    } else {
+      const no = document.createElement('button'); no.className = 'btn sm'; no.type = 'button'; no.textContent = 'Remover';
+      no.onclick = () => {
+        if (!confirm('Remover ' + m.name + ' da consulta?' + (m.role === 'guest' ? ' O link deste convidado será desativado.' : ''))) return;
+        const c = consults.find(x => x.id === m.cid), g = c && c.guests.find(x => x.tok === m.tok);
+        recentIn.delete(m.tok);
+        if (g) revokeGuest(c, g); else { try { m.conn.send({ type: 'end', removed: true }); } catch (e) {} memberGone(id, true); }
+      };
+      el.append(no);
+    }
+    box.appendChild(el);
+  }
+  const n = arr.filter(([, m]) => m.status === 'waiting').length;
+  document.title = (n ? `(${n}) ` : '') + 'Teleconsulta' + (locked ? '' : ' · ' + cfg.name);
+  const stuck = stuckArrivals();
+  for (const a of stuck) box.appendChild(stuckItem(a, false));
+  if (!arr.length && stuck.length) box.querySelector('.empty') && box.querySelector('.empty').remove();
+  const wc = $('#wait-count'); wc.hidden = !(n + stuck.length); wc.textContent = n + stuck.length;
+  renderBigWaiting(arr.filter(([, m]) => m.status === 'waiting'));
+  updateLockWaiting();
+  refreshButtons();
+}
+const ago = t => { const m = Math.floor((Date.now() - t) / 60000); return m < 1 ? 'há menos de 1 minuto' : m === 1 ? 'há 1 minuto' : `há ${m} minutos`; };
+// When no call is running, people waiting are shown big in the middle of the screen.
+function renderBigWaiting(list) {
+  const box = $('#big-waiting'); if (!box) return;
+  const stuck = stuckArrivals(), total = list.length + stuck.length;
+  $('#idle-wait').hidden = !total; $('#idle-empty').hidden = !!total;
+  $('#idle-wait-title').textContent = total === 1 ? '1 pessoa na sala de espera' : `${total} pessoas na sala de espera`;
+  box.innerHTML = '';
+  for (const a of stuck) box.appendChild(stuckItem(a, true));
+  for (const [id, m] of list) {
+    const el = document.createElement('div'); el.className = 'big';
+    const av = document.createElement('div'); av.className = 'av'; av.textContent = initials(m.name);
+    const meta = document.createElement('div'); meta.className = 'meta';
+    const b = document.createElement('b'); b.textContent = m.name;
+    const sp = document.createElement('span'); sp.textContent = `${m.role === 'guest' ? 'Convidado' : 'Paciente'} · ${m.email || ''}`;
+    const sp2 = document.createElement('span'); sp2.textContent = 'Aguardando ' + ago(m.since);
+    meta.append(b, sp, sp2);
+    const ok = document.createElement('button'); ok.type = 'button'; ok.className = 'btn primary'; ok.textContent = 'Admitir'; ok.onclick = () => admit(id);
+    const no = document.createElement('button'); no.type = 'button'; no.className = 'btn'; no.textContent = 'Recusar';
+    no.onclick = () => { if (confirm('Remover ' + m.name + ' da sala de espera?')) { try { m.conn.send({ type: 'reject' }); } catch (e) {} members.delete(id); renderWaiting(); } };
+    el.append(av, meta, ok, no); box.append(el);
+  }
+}
+setInterval(() => { if (doctorStarted && !inCall) renderBigWaiting([...members.entries()].filter(([, m]) => m.status === 'waiting')); }, 30000);
+
+/* ---- Backup arrival channel ----
+   The patient's page also posts an anonymous note (a code derived from the link — no name, no personal data)
+   to a private notification topic that this panel listens to. If the patient arrives but the direct connection
+   cannot be made (network blocking it), the doctor is still told someone is trying to get in. */
+let feed = null; const arrivals = new Map(); const tokHash = new Map();
+function panelTopic() { return (cfg && cfg.bt) || (cfg && cfg.ntfy ? cfg.ntfy + 'w' : '') || (roomInfo && roomInfo.w) || ''; }
+function startArrivalFeed(topic) {
+  if (feed || !topic || !window.EventSource) return;
+  try {
+    feed = new EventSource('https://ntfy.sh/' + encodeURIComponent(topic) + '/sse');
+    feed.onmessage = e => {
+      try {
+        const d = JSON.parse(e.data); if (d.event && d.event !== 'message') return;
+        const m = JSON.parse(d.message || '{}');
+        if (m.e === 'arr' && /^[0-9a-f]{8}$/.test(m.h)) onArrivalSignal(m.h, m.r === 'guest' ? 'guest' : 'patient');
+      } catch (x) {}
+    };
+  } catch (e) {}
+}
+function onArrivalSignal(h, role) {
+  if ([...members.values()].some(m => m.h === h)) return;      // already connected normally
+  const a = arrivals.get(h) || { h, role, first: Date.now(), notified: false };
+  a.last = Date.now(); arrivals.set(h, a);
+  setTimeout(checkArrivals, 12000);                             // give the normal connection a chance first
+}
+async function labelForHash(h) {
+  if (!cfg) return '';
+  for (const c of consults) {
+    if (c.status !== 'open') continue;
+    for (const t of [c.ptok, ...c.guests.map(g => g.tok)]) {
+      if (!t) continue;
+      if (!tokHash.has(t)) tokHash.set(t, await sha8(t));
+      if (tokHash.get(t) === h) return c.label || (t === c.ptok ? 'Paciente' : 'Convidado de ' + (c.label || 'consulta'));
+    }
+  }
+  return '';
+}
+async function checkArrivals() {
+  const now = Date.now();
+  for (const [h, a] of [...arrivals]) {
+    if ([...members.values()].some(m => m.h === h) || now - a.last > 15 * 60000) { arrivals.delete(h); continue; }
+    if (now - a.first < 10000) continue;
+    a.label = (await labelForHash(h)) || (a.role === 'guest' ? 'Convidado' : 'Paciente');
+    if (!a.notified) { a.notified = true; notifyDoctor(a.label + ' (com dificuldade de conexão)', a.role); }
+  }
+  if (doctorStarted) renderWaiting(); updateLockWaiting();
+}
+setInterval(() => { if (arrivals.size) checkArrivals(); }, 20000);
+function stuckArrivals() { return [...arrivals.values()].filter(a => a.notified && ![...members.values()].some(m => m.h === a.h)); }
+function stuckItem(a, big) {
+  const el = document.createElement('div'); el.className = big ? 'big stuck' : 'item stuck';
+  if (big) { const av = document.createElement('div'); av.className = 'av'; av.textContent = '!'; el.append(av); }
+  const meta = document.createElement('div'); meta.className = 'meta';
+  const b = document.createElement('b'); b.textContent = (a.label || 'Paciente') + ' — tentando entrar';
+  const sp = document.createElement('span');
+  sp.textContent = `Chegou ${ago(a.first)}, mas a internet dele(a) está bloqueando a conexão. Peça para trocar de Wi-Fi para dados móveis (ou o contrário) e manter a página aberta. ` +
+    (cfg && cfg.turn && cfg.turn.urls ? '' : 'Configurar o servidor de conexão (Configurações) resolve a maioria desses casos.');
+  meta.append(b, sp); el.append(meta);
+  return el;
+}
+async function enterRoomDoctor() {
+  if (inCall) return;
+  unlockAudio();
+  await getMedia();
+  $('#idle').hidden = true;
+  inCall = true; document.body.classList.add('in-call');
+  buildCall($('#main'));
+  addTile('local', localStream, cfg.name, true);
+  setMic(micOn); setCam(camOn);
+}
+function waitOpen(conn, ms = 4000) {
+  return conn.open ? Promise.resolve(true) : new Promise(res => { const t = setTimeout(() => res(conn.open), ms); conn.on('open', () => { clearTimeout(t); res(true); }); });
+}
+async function admit(id) {
+  let m = members.get(id);
+  if (m && !m.conn.open) await waitOpen(m.conn); // connection still finishing: wait instead of giving up
+  m = members.get(id);
+  if (!m || !m.conn.open) { toast('Essa pessoa saiu da sala de espera.'); members.delete(id); renderWaiting(); return; }
+  if (!findToken(m.tok)) { toast('O link usado por ' + m.name + ' já foi encerrado.'); kick(id, m, { type: 'end' }); return; }
+  await enterRoomDoctor();
+  const others = [...members.entries()].filter(([, v]) => v.status === 'in').map(([k, v]) => ({ id: k, name: v.name, role: v.role }));
+  for (const o of others) { try { members.get(o.id).conn.send({ type: 'peer-joined', id, name: m.name, role: m.role }); } catch (e) {} }
+  m.status = 'in';
+  const st = { [cfg.id]: { cam: videoOn(), mic: micOn, screen: !!screenStream } }; for (const [k, v] of states) st[k] = v;
+  m.conn.send({ type: 'admit', others, doctorName: cfg.name, rec: recOn, states: st });
+  if (stage) { try { m.conn.send({ type: 'file', fid: stage.fid, name: stage.name, mime: stage.mime, data: stage.data, from: stage.from, page: stage.page }); } catch (e) {} }
+  recentIn.set(m.tok, { cid: m.cid, until: Date.now() + 15 * 60000 });
+  const call = peer.call(id, outStream(), { metadata: { name: cfg.name } });
+  wireCall(call, m.name, true);
+  renderWaiting(); renderConsults(); document.body.classList.remove('drawer');
+}
+function endConsult() {
+  const cids = new Set([...members.values()].filter(m => m.status === 'in').map(m => m.cid));
+  if (!confirm('Encerrar a consulta para todos os participantes?' + (cids.size ? '\n\nO link do paciente e os links de convidados desta consulta deixarão de funcionar.' : ''))) return;
+  if (rec) { const pt = [...members.values()].find(m => m.status === 'in' && m.role === 'patient'); if (pt) rec.pname = pt.name; rec.recorder.stop(); }
+  for (const c of consults) if (cids.has(c.id) && c.status === 'open') closeConsult(c);
+  for (const [t, r] of [...recentIn]) if (cids.has(r.cid)) recentIn.delete(t);
+  for (const [id, m] of [...members]) if (m.status === 'in') { try { m.conn.send({ type: 'end' }); } catch (e) {} members.delete(id); }
+  for (const id of [...calls.keys()]) endCall(id);
+  for (const id of [...tiles.keys()]) if (id !== 'local') removeTile(id);
+  hideStage(); stopScreen();
+  if (localStream) localStream.getTracks().forEach(t => t.stop()); localStream = null; micOn = camOn = true;
+  removeTile('local'); callEl.remove(); callEl = null; inCall = false;
+  document.body.classList.remove('in-call', 'drawer');
+  $('#idle').hidden = false; renderWaiting(); renderConsults();
+  toast(cids.size ? 'Consulta encerrada. Os links dela foram desativados.' : 'Consulta encerrada.');
+}
+function logHistory(name, email, role) {
+  hist.unshift({ name, email, role, t: Date.now() }); hist = hist.slice(0, 60); persist(); renderHistory();
+}
+function renderHistory() {
+  const box = $('#history'); if (!box) return; const h = hist;
+  box.innerHTML = h.length ? '' : '<p class="muted">Nenhum atendimento ainda.</p>';
+  for (const x of h) {
+    const r = document.createElement('div'); const a = document.createElement('b'); a.style.fontWeight = '500';
+    a.textContent = x.name + (x.role === 'guest' ? ' (convidado)' : ''); a.title = x.email || '';
+    const s = document.createElement('span'); s.textContent = fmtDate(x.t); r.append(a, s); box.appendChild(r);
+  }
+}
+
+/* ---- doctor alerts ---- */
+let audioCtx = null, chimeUrl = null, chimeEl = null;
+function soundReady() { return !!(audioCtx && audioCtx.state === 'running'); }
+function refreshSoundHint() { const h = $('#lk-sound'); if (h) h.hidden = ROLE !== 'doctor' || soundReady() || $('#s-lock').hidden || lockMode !== 'unlock' || !doctorRoomId; }
+// Works on ANY click, tap or key on the page — locked or not, PIN or not.
+function unlockAudio() {
+  try {
+    if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    if (audioCtx.state === 'suspended') audioCtx.resume().then(refreshSoundHint, () => {});
+    if (!chimeEl) { chimeEl = new Audio(chimeWav()); chimeEl.volume = 0; chimeEl.play().then(() => { chimeEl.pause(); chimeEl.currentTime = 0; chimeEl.volume = 1; }, () => { chimeEl.volume = 1; }); }
+  } catch (e) {}
+  refreshSoundHint();
+}
+// The same ding-dong as a tiny WAV file: a second route browsers sometimes allow when the other is still blocked.
+function chimeWav() {
+  if (chimeUrl) return chimeUrl;
+  const sr = 16000, dur = 1.15, n = Math.floor(sr * dur), d = new Uint8Array(44 + n);
+  const v = new DataView(d.buffer), w = (o, s) => { for (let i = 0; i < s.length; i++) d[o + i] = s.charCodeAt(i); };
+  w(0, 'RIFF'); v.setUint32(4, 36 + n, true); w(8, 'WAVEfmt '); v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, 1, true);
+  v.setUint32(24, sr, true); v.setUint32(28, sr, true); v.setUint16(32, 1, true); v.setUint16(34, 8, true); w(36, 'data'); v.setUint32(40, n, true);
+  const notes = [[880, 0], [1175, 0.18], [880, 0.6], [1175, 0.78]];
+  for (let i = 0; i < n; i++) {
+    const t = i / sr; let s = 0;
+    for (const [f, st] of notes) { const x = t - st; if (x >= 0 && x < 0.35) s += Math.sin(2 * Math.PI * f * x) * Math.min(1, x / 0.02) * Math.exp(-x * 9); }
+    d[44 + i] = Math.max(0, Math.min(255, 128 + s * 70));
+  }
+  return (chimeUrl = URL.createObjectURL(new Blob([d], { type: 'audio/wav' })));
+}
+function chime() {
+  try { if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)(); if (audioCtx.state === 'suspended') audioCtx.resume().catch(() => {}); } catch (e) {}
+  if (!soundReady()) { // browser has not allowed the audio engine yet: try the WAV route
+    try { const a = chimeEl || new Audio(chimeWav()); a.currentTime = 0; a.volume = 1; a.play().catch(() => {}); } catch (e) {}
+    return;
+  }
+  const now = audioCtx.currentTime;
+  [[880, 0], [1175, 0.18], [880, 0.6], [1175, 0.78]].forEach(([f, t]) => {
+    const o = audioCtx.createOscillator(), g = audioCtx.createGain(); o.type = 'sine'; o.frequency.value = f;
+    g.gain.setValueAtTime(0.0001, now + t); g.gain.exponentialRampToValueAtTime(0.25, now + t + 0.02); g.gain.exponentialRampToValueAtTime(0.0001, now + t + 0.35);
+    o.connect(g).connect(audioCtx.destination); o.start(now + t); o.stop(now + t + 0.4);
+  });
+}
+let flashTimer = null;
+function notifyDoctor(name, role) {
+  const who = role === 'guest' ? 'Convidado' : 'Paciente';
+  if (locked) name = role === 'guest' ? 'Um convidado' : 'Um paciente'; // never show names on a locked screen
+  chime(); toast(`${who} aguardando: ${name}`, true, 8000);
+  if (navigator.vibrate) navigator.vibrate([200, 100, 200]);
+  try {
+    if ('Notification' in window && Notification.permission === 'granted') {
+      // System notification: the computer plays its own alert sound — this one never depends on a click.
+      const n = new Notification(`${who} na sala de espera`, { body: `${name} está aguardando para a teleconsulta.`, tag: 'tcons-' + Date.now(), requireInteraction: true, silent: false });
+      n.onclick = () => { window.focus(); n.close(); };
+    }
+  } catch (e) {}
+  clearInterval(flashTimer); let i = 0; const base = document.title;
+  flashTimer = setInterval(() => { document.title = (i++ % 2) ? base : `🔔 ${name} aguardando`; if (i > 20 || document.hasFocus()) { clearInterval(flashTimer); renderWaiting(); } }, 1000);
+}
+async function sendNtfy(topic, text) {
+  try {
+    const r = await fetch('https://ntfy.sh/' + encodeURIComponent(topic), { method: 'POST', body: text, headers: { Title: 'Teleconsulta', Priority: 'high', Tags: 'stethoscope', Click: BASE } });
+    return r.ok;
+  } catch (e) { return false; }
+}
+
+/* =====================================================================
+   PATIENT / GUEST
+   ===================================================================== */
+function maskCpf(v) {
+  const d = v.replace(/\D/g, '').slice(0, 11);
+  return d.replace(/^(\d{3})(\d)/, '$1.$2').replace(/^(\d{3})\.(\d{3})(\d)/, '$1.$2.$3').replace(/\.(\d{3})(\d{1,2})$/, '.$1-$2');
+}
+function maskPhone(v) {
+  const d = v.replace(/\D/g, '').slice(0, 11);
+  if (d.length <= 2) return d.length ? '(' + d : '';
+  if (d.length <= 7) return `(${d.slice(0, 2)}) ${d.slice(2)}`;
+  return `(${d.slice(0, 2)}) ${d.slice(2, 7)}-${d.slice(7)}`;
+}
+function validCpf(v) {
+  const d = v.replace(/\D/g, '');
+  if (d.length !== 11 || /^(\d)\1{10}$/.test(d)) return false;
+  const dig = n => { let s = 0; for (let i = 0; i < n; i++) s += +d[i] * (n + 1 - i); const r = (s * 10) % 11; return r === 10 ? 0 : r; };
+  return dig(9) === +d[9] && dig(10) === +d[10];
+}
+function initParticipant() {
+  if (!/^[a-z0-9.]{10,90}$/.test(qs.get('k') || '')) {
+    $('#e-retry').hidden = true; $('#e-title').textContent = 'Link inválido';
+    $('#e-text').textContent = 'Este link de teleconsulta está incompleto ou é de uma versão antiga. Peça um novo link ao seu médico.';
+    show('#s-ended'); return;
+  }
+  const doc = clean(qs.get('d')) || 'seu médico';
+  names.set(ROOM, doc);
+  if (ROLE === 'guest') {
+    $('#j-title').textContent = 'Convite para teleconsulta';
+    $('#j-lead').textContent = `Você foi convidado(a) para participar de uma teleconsulta com ${doc}. Informe seus dados para entrar na sala de espera.`;
+    $('#j-consent-text').textContent = 'Estou ciente de que participarei de um atendimento médico por vídeo, que poderá ser gravado mediante aviso, e me comprometo a manter sigilo sobre as informações.';
+  } else {
+    $('#j-lead').textContent = `Consulta por vídeo com ${doc}. Informe seus dados para entrar na sala de espera.`;
+  }
+  const saved = store.get('tm_me', {}); $('#j-name').value = saved.name || '';
+  const inp = $('#j-contact'), err = $('#j-contact-err');
+  const kind = () => document.querySelector('input[name="j-kind"]:checked').value;
+  const setKind = (k, keep) => {
+    const cfgk = { email: ['E-mail', 'email', 'email', 'seuemail@exemplo.com'], cpf: ['CPF', 'text', 'off', '000.000.000-00'], phone: ['Celular com DDD', 'tel', 'tel', '(11) 98765-4321'] }[k];
+    $('#j-contact-label').textContent = cfgk[0]; inp.type = cfgk[1]; inp.autocomplete = cfgk[2]; inp.placeholder = cfgk[3];
+    inp.inputMode = k === 'email' ? 'email' : 'numeric';
+    if (!keep) inp.value = ''; err.hidden = true; inp.setCustomValidity('');
+  };
+  document.querySelectorAll('input[name="j-kind"]').forEach(r => r.onchange = () => { setKind(r.value); inp.focus(); });
+  if (saved.kind && saved.value) { document.querySelector(`input[name="j-kind"][value="${saved.kind}"]`).checked = true; setKind(saved.kind); inp.value = saved.value; }
+  else setKind('email');
+  inp.oninput = () => {
+    err.hidden = true; inp.setCustomValidity('');
+    if (kind() === 'cpf') inp.value = maskCpf(inp.value);
+    if (kind() === 'phone') inp.value = maskPhone(inp.value);
+  };
+  show('#s-join');
+  let joining = false;
+  $('#join-form').onsubmit = async e => {
+    e.preventDefault();
+    if (joining) return;
+    myName = clean($('#j-name').value);
+    if (myName.split(' ').filter(w => w.length > 1).length < 2) { $('#j-name').setCustomValidity('Informe seu nome completo (nome e sobrenome).'); $('#j-name').reportValidity(); $('#j-name').oninput = () => $('#j-name').setCustomValidity(''); return; }
+    const k = kind(), v = clean(inp.value, 120);
+    const bad = k === 'email' ? !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v) : k === 'cpf' ? !validCpf(v) : v.replace(/\D/g, '').length !== 11;
+    if (bad) {
+      err.textContent = k === 'email' ? 'E-mail inválido. Confira e tente de novo.' : k === 'cpf' ? 'CPF inválido. Confira os números.' : 'Informe o celular com DDD (11 dígitos).';
+      err.hidden = false; inp.focus(); return;
+    }
+    myEmail = (k === 'email' ? 'E-mail: ' : k === 'cpf' ? 'CPF: ' : 'Celular: ') + v;
+    joining = true;
+    store.set('tm_me', { name: myName, kind: k, value: v });
+    $('#w-title').textContent = `Olá, ${myName.split(' ')[0]}!`;
+    $('#w-lead').textContent = `Você está na sala de espera da teleconsulta com ${doc}. Enquanto isso, verifique sua câmera e microfone.`;
+    $('#w-avatar').textContent = initials(myName);
+    show('#s-wait'); setWait('Conectando à sala…', false);
+    const nt = qs.get('n'); if (nt) sendNtfy(nt, `${ROLE === 'guest' ? 'Um convidado' : 'Um paciente'} entrou na sala de espera da teleconsulta.`);
+    await getMedia();
+    $('#w-video').srcObject = localStream;
+    $('#w-mic').onclick = () => setMic(!micOn); $('#w-cam').onclick = () => setCam(!camOn);
+    if (micTrack()) micTrack().enabled = micOn; if (camTrack()) camTrack().enabled = camOn;
+    refreshButtons();
+    startParticipantPeer();
+    startPatientWatchdog();
+    postArrival();
+  };
+}
+// Backup arrival signal that does not depend on the video connection: a tiny anonymous note
+// (a code derived from the link, no name or personal data) that the doctor's panel listens for.
+async function postArrival() {
+  const t = qs.get('b'); if (!t || gotQueued) return;
+  startPatientWatchdog.lastPost = Date.now(); arrivalPosts++;
+  try { const h = await sha8(qs.get('k') || ''); fetch('https://ntfy.sh/' + encodeURIComponent(t), { method: 'POST', body: JSON.stringify({ e: 'arr', h, r: ROLE === 'guest' ? 'guest' : 'patient' }) }).catch(() => {}); } catch (e) {}
+}
+// Never leaves the patient stuck "connecting": retries until the doctor's panel confirms it received them.
+function startPatientWatchdog() {
+  const check = () => {
+    if (ended) return;
+    if (!peer || peer.destroyed) { startParticipantPeer(); return; }
+    if (!peer.open && Date.now() - peerBornAt > 20000) { startParticipantPeer(); return; } // never managed to come online: start fresh
+    if (peer.disconnected) { try { peer.reconnect(); } catch (e) {} return; }
+    if (docConn && docConn.open && !connAck && Date.now() - connOpenAt > 12000) { try { docConn.close(); } catch (e) {} return; } // entry not confirmed: try again
+    if (docConn && docConn.open && docHb && Date.now() - lastDocMsg > 30000) { try { docConn.close(); } catch (e) {} return; } // silent connection: start over
+    if (!gotQueued && arrivalPosts < 10 && Date.now() - (startPatientWatchdog.lastPost || 0) > 60000) postArrival();
+    if (!peer.open || (docConn && docConn.open)) return;
+    if (Date.now() - connStartedAt > 15000) {
+      connFails++;
+      if (!roomClosed) setWait(connFails >= 2 ? 'Sua internet está dificultando a conexão. Tentando de novo… Se demorar, troque de Wi-Fi para dados móveis (ou o contrário).' : 'Ainda conectando à sala… tentando novamente.', true);
+      connectDoctor();
+    }
+  };
+  setInterval(check, 5000);
+  addEventListener('online', check);
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) check(); });
+}
+function setWait(text, warn) { $('#w-status-text').textContent = text; $('#w-status').classList.toggle('warn', !!warn); }
+function startParticipantPeer() {
+  if (peer && !peer.destroyed) { try { peer.destroy(); } catch (e) {} }
+  peer = new Peer({ config: iceConfig(), debug: 0 }); peerBornAt = Date.now();
+  peer.on('open', connectDoctor);
+  peer.on('call', call => {
+    if (!admitted) { call.close(); return; }
+    call.answer(outStream());
+    wireCall(call, (call.metadata && clean(call.metadata.name)) || names.get(call.peer) || 'Participante', false);
+  });
+  peer.on('disconnected', () => { if (!ended) setTimeout(() => { if (!peer.destroyed && peer.disconnected) peer.reconnect(); }, 2500); });
+  peer.on('error', e => {
+    if (ended) return;
+    if (e.type === 'peer-unavailable') { roomClosed = true; setWait('O médico ainda não abriu a sala. Você continua na fila — a consulta começa assim que ele entrar.', true); scheduleRetry(); }
+    else if (['network', 'server-error', 'socket-error', 'socket-closed'].includes(e.type)) { setWait('Problema de conexão com a internet. Tentando novamente…', true); scheduleRetry(); }
+  });
+}
+function scheduleRetry() { clearTimeout(retryTimer); retryTimer = setTimeout(() => { if (!ended && peer && !peer.destroyed && !peer.disconnected && !(docConn && docConn.open)) connectDoctor(); }, 6000); }
+function connectDoctor() {
+  if (ended) return;
+  if (docConn) { try { docConn.close(); } catch (e) {} }
+  connStartedAt = Date.now();
+  const c = peer.connect(ROOM, { reliable: true }); docConn = c;
+  c.on('open', () => { if (docConn !== c) return; connFails = 0; roomClosed = false; lastDocMsg = Date.now(); connOpenAt = Date.now(); connAck = false; c.send({ type: 'join', name: myName, email: myEmail, role: ROLE, k: qs.get('k') || '' }); setWait(wasAdmitted ? 'Conectado. Voltando para a consulta…' : 'Conectado. Avisando o médico…', false); });
+  c.on('data', onParticipantData);
+  c.on('close', () => {
+    if (docConn !== c || ended) return;
+    if (admitted) { admitted = false; wasAdmitted = true; teardownCall(); show('#s-wait'); }
+    setWait(wasAdmitted ? 'A conexão caiu por um instante. Voltando para a consulta automaticamente…' : 'A conexão com o médico caiu. Reconectando…', true);
+    clearTimeout(retryTimer);
+    retryTimer = setTimeout(() => { if (!ended && peer && !peer.destroyed && !peer.disconnected && !(docConn && docConn.open)) connectDoctor(); }, wasAdmitted ? 1000 : 6000);
+  });
+}
+function onParticipantData(msg) {
+  if (!msg || typeof msg !== 'object') return;
+  lastDocMsg = Date.now();
+  if (msg.type === 'ping') { docHb = true; try { docConn.send({ type: 'pong' }); } catch (e) {} return; }
+  switch (msg.type) {
+    case 'admit': {
+      admitted = true; wasAdmitted = true; connAck = true;
+      presentPeers.clear(); for (const o of msg.others || []) presentPeers.add(o.id);
+      if (msg.states) for (const k in msg.states) states.set(k, msg.states[k]);
+      document.body.classList.add('full'); show(null); inCall = true;
+      buildCall(document.body);
+      addTile('local', outStream(), myName, true);
+      sendState();
+      for (const o of msg.others || []) { names.set(o.id, o.name); const c = peer.call(o.id, outStream(), { metadata: { name: myName } }); wireCall(c, o.name, true); }
+      setRec(!!msg.rec);
+      break;
+    }
+    case 'peer-joined': names.set(msg.id, clean(msg.name)); presentPeers.add(msg.id); break;
+    case 'peer-left': { presentPeers.delete(msg.id); endCall(msg.id); removeTile(msg.id); break; }
+    case 'rec': setRec(!!msg.on); if (msg.on) toast('Esta consulta está sendo gravada.', true, 6000); break;
+    case 'queued': gotQueued = true; connAck = true; if (!admitted && !wasAdmitted) setWait(`${names.get(ROOM)} já foi avisado(a). Aguarde, você será chamado(a) em instantes.`, false); break;
+    case 'invalid': finish('Link expirado', 'Este link de consulta não é mais válido — a consulta já foi encerrada ou o link foi desativado. Se precisar de atendimento, peça um novo link ao seu médico.', false); break;
+    case 'reject': finish('Atendimento não iniciado', 'O médico removeu sua solicitação da sala de espera. Se foi um engano, entre novamente.'); break;
+    case 'end': finish(msg.removed ? 'Você foi removido(a) da consulta' : 'Consulta encerrada', msg.removed ? 'O médico removeu você desta teleconsulta.' : `A teleconsulta com ${names.get(ROOM)} foi encerrada. Obrigado! Por segurança, este link não pode mais ser usado.`, false); break;
+    default: if (RELAY.has(msg.type)) handleShared(msg);
+  }
+}
+function teardownCall() {
+  for (const id of [...calls.keys()]) endCall(id);
+  presentPeers.clear();
+  hideStage(); stopScreen(); setRec(false);
+  for (const id of [...tiles.keys()]) removeTile(id);
+  if (callEl) { callEl.remove(); callEl = null; }
+  inCall = false; document.body.classList.remove('full');
+}
+function leaveCall() {
+  if (!confirm('Sair da teleconsulta?')) return;
+  try { docConn && docConn.send({ type: 'leave' }); } catch (e) {}
+  finish('Você saiu da consulta', 'Se saiu por engano, toque no botão abaixo para voltar à sala de espera.');
+}
+function finish(title, text, canRetry = true) {
+  ended = true; clearTimeout(retryTimer);
+  $('#e-retry').hidden = !canRetry;
+  teardownCall();
+  if (localStream) localStream.getTracks().forEach(t => t.stop());
+  setTimeout(() => { try { peer && peer.destroy(); } catch (e) {} }, 300);
+  $('#e-title').textContent = title; $('#e-text').textContent = text; show('#s-ended');
+}
+addEventListener('beforeunload', () => { if (ROLE !== 'doctor' && docConn && docConn.open) { try { docConn.send({ type: 'leave' }); } catch (e) {} } });
+
+/* =====================================================================
+   RECORDING STUDIO — tutorial videos (doctor only)
+   screen  : desktop browsers only (phones/tablets can't capture the screen from a website)
+   slides  : PDF / images + camera bubble, drawn on a canvas — works everywhere
+   camera  : camera + mic — works everywhere
+   ===================================================================== */
+const ST = { mode: null, cam: null, mic: null, display: null, facing: 'user', slides: [], page: 0, slideEl: null, corner: 3, rec: null, ac: null, loop: null, wake: null, blob: null, name: '', camVideo: null };
+const CAN_SCREEN = !!(navigator.mediaDevices && navigator.mediaDevices.getDisplayMedia);
+const CAN_PIP = !!(document.pictureInPictureEnabled);
+const IS_TOUCH = matchMedia('(pointer: coarse)').matches;
+const CORNERS = [[0, 0], [1, 0], [0, 1], [1, 1]];
+
+// Prefer MP4 with AAC audio (plays everywhere: Windows, Mac, iPhone, WhatsApp).
+// Plain "video/mp4" in Chrome stores the sound as Opus, which most players play SILENT — so it is
+// only a last resort (Safari uses AAC for it). WebM+Opus comes before it as a reliable fallback.
+function pickMime() {
+  if (!window.MediaRecorder) return null;
+  return ['video/mp4;codecs=avc1.42E01E,mp4a.40.2', 'video/mp4;codecs=avc1.4D401F,mp4a.40.2', 'video/mp4;codecs=avc1,mp4a.40.2',
+    'video/webm;codecs=vp8,opus', 'video/webm;codecs=vp9,opus', 'video/webm', 'video/mp4'].find(m => { try { return MediaRecorder.isTypeSupported(m); } catch (e) { return false; } }) || '';
+}
+// One shared audio engine, created/resumed inside a click so the browser never leaves it paused (= silent).
+function ensureAc() {
+  const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return null;
+  if (!ST.ac2 || ST.ac2.state === 'closed') ST.ac2 = new AC();
+  if (ST.ac2.state === 'suspended') ST.ac2.resume().catch(() => {});
+  return ST.ac2;
+}
+function attachMeter(stream) {
+  const ac = ensureAc(); if (!ac || !stream || !stream.getAudioTracks().length) return;
+  if (ST.meter) { try { ST.meter.src.disconnect(); } catch (e) {} }
+  const src = ac.createMediaStreamSource(stream), an = ac.createAnalyser(), mute = ac.createGain();
+  an.fftSize = 512; mute.gain.value = 0; src.connect(an); an.connect(mute); mute.connect(ac.destination);
+  ST.meter = { src, an, buf: new Uint8Array(an.fftSize) };
+}
+function readLevel() {
+  const M = ST.meter; if (!M) return 0;
+  M.an.getByteTimeDomainData(M.buf); let peak = 0;
+  for (let i = 0; i < M.buf.length; i++) { const d = Math.abs(M.buf[i] - 128); if (d > peak) peak = d; }
+  return peak / 128;
+}
+function meterLoop() {
+  if ($('#studio').hidden) { ST.meterRaf = 0; return; }
+  const lv = ST.mic && $('#st-mic').checked ? readLevel() : 0;
+  $('#st-level').style.width = Math.min(100, lv * 180) + '%';
+  if (ST.rec && lv > ST.rec.maxLevel) ST.rec.maxLevel = lv;
+  ST.meterRaf = requestAnimationFrame(meterLoop);
+}
+async function fillMics() {
+  try {
+    const sel = $('#st-micsel');
+    const ds = (await navigator.mediaDevices.enumerateDevices()).filter(d => d.kind === 'audioinput');
+    const t = ST.mic && ST.mic.getAudioTracks()[0], cur = t && t.getSettings ? t.getSettings().deviceId : '';
+    sel.innerHTML = '';
+    ds.forEach((d, i) => { const o = document.createElement('option'); o.value = d.deviceId; o.textContent = d.label || ('Microfone ' + (i + 1)); if (d.deviceId === cur) o.selected = true; sel.appendChild(o); });
+    sel.hidden = ds.length < 2;
+  } catch (e) {}
+}
+function saveBlob(blob, name) {
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a'); a.href = url; a.download = name; a.rel = 'noopener';
+  document.body.appendChild(a); a.click();
+  setTimeout(() => { URL.revokeObjectURL(url); a.remove(); }, 120000);
+}
+function stampNow(d = new Date()) { const p = n => String(n).padStart(2, '0'); return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}_${p(d.getHours())}h${p(d.getMinutes())}`; }
+
+function initStudio() {
+  $('#open-studio').onclick = openStudio; $('#open-studio-2').onclick = openStudio;
+  if (!CAN_SCREEN) { $('#m-screen-l').hidden = true; $('#m-screencam-l').hidden = true; $('#m-screen-l').parentNode.style.gridTemplateColumns = 'repeat(2,1fr)'; }
+  document.querySelectorAll('input[name="st-mode"]').forEach(r => r.onchange = () => setStudioMode(r.value));
+  $('#st-close').onclick = closeStudio;
+  $('#st-withcam').onchange = refreshStudioCam;
+  $('#st-mic').onchange = () => { ensureAc(); $('#o-meter').hidden = !$('#st-mic').checked; if ($('#st-mic').checked) stMic(); else if (!ST.rec) dropMic(); };
+  $('#st-micsel').onchange = () => { if (ST.rec) return; ensureAc(); dropMic(); stMic(); };
+  $('#st-pip').onclick = openCamPip;
+  $('#st-pick').onclick = () => $('#st-file').click();
+  $('#st-file').onchange = e => { const fs = [...e.target.files]; e.target.value = ''; if (fs.length) loadSlides(fs); };
+  $('#st-prev').onclick = () => goSlide(ST.page - 1); $('#st-next').onclick = () => goSlide(ST.page + 1);
+  $('#st-corner').onclick = () => { ST.corner = (ST.corner + 1) % 4; };
+  $('#st-flip').onclick = flipCam;
+  $('#st-start').onclick = startStudioRec;
+  $('#st-stop').onclick = () => stopStudioRec();
+  $('#st-pause').onclick = togglePause;
+  $('#st-dl').onclick = () => { if (ST.blob) saveBlob(ST.blob, ST.name); };
+  $('#st-share').onclick = async () => { if (!ST.blob) return; try { await navigator.share({ files: [new File([ST.blob], ST.name, { type: ST.blob.type })], title: 'Vídeo explicativo' }); } catch (e) {} };
+  addEventListener('keydown', e => {
+    if ($('#studio').hidden || ST.mode !== 'slides' || /INPUT|TEXTAREA|SELECT/.test((document.activeElement || {}).tagName || '')) return;
+    if (e.key === 'ArrowRight' || e.key === 'PageDown' || e.key === ' ') { e.preventDefault(); goSlide(ST.page + 1); }
+    if (e.key === 'ArrowLeft' || e.key === 'PageUp') { e.preventDefault(); goSlide(ST.page - 1); }
+  });
+  addEventListener('beforeunload', e => { if (ST.rec || rec) { e.preventDefault(); e.returnValue = ''; } });
+}
+function openStudio() {
+  if (inCall) { toast('Encerre a consulta antes de gravar um vídeo explicativo.'); return; }
+  if (pickMime() === null) { toast('Este navegador não permite gravar vídeo. Atualize o Chrome, Safari ou Edge.', false, 7000); return; }
+  ensureAc();
+  $('#studio').hidden = false; $('#st-result').hidden = true;
+  if (!ST.meterRaf) ST.meterRaf = requestAnimationFrame(meterLoop);
+  const m = CAN_SCREEN ? 'screen' : 'slides';
+  document.querySelector(`input[name="st-mode"][value="${m}"]`).checked = true;
+  setStudioMode(m);
+}
+async function closeStudio() {
+  if (ST.rec) { if (!confirm('A gravação está em andamento. Finalizar e salvar o vídeo agora?')) return; await stopStudioRec(); }
+  releaseStudio(); $('#studio').hidden = true;
+}
+function releaseStudio() {
+  stopLoop(); dropMic();
+  for (const k of ['cam', 'mic', 'display']) { if (ST[k]) ST[k].getTracks().forEach(t => t.stop()); ST[k] = null; }
+  if (document.pictureInPictureElement) document.exitPictureInPicture().catch(() => {});
+  if (ST.camVideo) ST.camVideo.srcObject = null;
+  if (ST.dispVideo) ST.dispVideo.srcObject = null;
+  $('#st-video').srcObject = null;
+  const cv = $('#st-canvas'); if (cv.width !== 1280 || cv.height !== 720) { cv.width = 1280; cv.height = 720; }
+}
+async function setStudioMode(m) {
+  if (ST.rec) return;
+  releaseStudio(); ST.mode = m; $('#st-result').hidden = true;
+  const vis = (sel, on) => { $(sel).hidden = !on; };
+  vis('#o-cam', m === 'slides' || (m === 'screen' && CAN_PIP));
+  vis('#o-sys', m === 'screen' || m === 'screencam'); vis('#o-file', m === 'slides'); vis('#o-nav', m === 'slides' && ST.slides.length > 1);
+  vis('#st-corner', m === 'slides' || m === 'screencam'); vis('#st-flip', m === 'camera' && IS_TOUCH);
+  $('#o-cam-t').textContent = m === 'screen' ? 'Mostrar minha câmera (janela flutuante)' : 'Mostrar minha câmera no canto';
+  const usesCanvas = m === 'slides' || m === 'screencam';
+  $('#st-video').hidden = usesCanvas; $('#st-canvas').hidden = !usesCanvas;
+  $('#st-video').classList.remove('mirror');
+  const hints = {
+    screen: 'Ao iniciar, o navegador pergunta o que gravar. Escolha <b>Tela inteira</b> para gravar tudo — inclusive a janela flutuante da sua câmera. Pode trocar de programa à vontade: a gravação continua até você clicar em <b>Finalizar e salvar</b> (ou em “Parar compartilhamento” na barra do navegador).',
+    slides: 'Escolha um PDF ou imagens (por exemplo, slides exportados do PowerPoint em PDF). Durante a gravação, avance com os botões ou com as setas do teclado. Funciona no computador, celular e tablet.',
+    camera: 'Grava você falando para a câmera, com áudio — ideal para orientações e recados rápidos. Funciona no computador, celular e tablet.',
+    screencam: 'Grava a tela com a sua câmera num círculo no canto, já dentro do vídeo — funciona com <b>Tela inteira</b>, com <b>uma janela</b> ou com <b>uma aba</b>. Use “Mudar câmera de canto” para trocar a posição, inclusive durante a gravação. Pode trocar de programa à vontade: a gravação continua até você clicar em <b>Finalizar e salvar</b>.'
+  };
+  $('#st-hint').innerHTML = hints[m] + (!CAN_SCREEN ? '<br><br><b>Gravar a tela:</b> celulares e tablets não permitem que sites gravem a tela. Use o computador, ou o gravador de tela do próprio aparelho.' : '');
+  $('#st-empty').innerHTML = m === 'screen' ? '<span>Clique em <b>Iniciar gravação</b> e escolha a tela.</span>' : '';
+  $('#st-empty').hidden = m !== 'screen';
+  if (usesCanvas) startLoop();
+  await refreshStudioCam();
+  if ($('#st-mic').checked) await stMic();
+}
+async function refreshStudioCam() {
+  const m = ST.mode, on = $('#st-withcam').checked;
+  $('#st-pip').hidden = !(m === 'screen' && on && CAN_PIP);
+  if (m === 'screencam') { await stCam(); return; } // camera is always part of this mode
+  if (m === 'camera') {
+    if (await stCam()) { const v = $('#st-video'); v.srcObject = ST.cam; v.classList.toggle('mirror', ST.facing === 'user'); v.play().catch(() => {}); }
+    return;
+  }
+  if (!on) {
+    if (document.pictureInPictureElement) document.exitPictureInPicture().catch(() => {});
+    if (ST.cam && !ST.rec) { ST.cam.getTracks().forEach(t => t.stop()); ST.cam = null; }
+    return;
+  }
+  if (m === 'slides') await stCam(); // screen mode opens the camera on demand (floating window button)
+}
+async function stCam() {
+  if (ST.cam) return ST.cam;
+  try { ST.cam = await navigator.mediaDevices.getUserMedia({ video: { facingMode: ST.facing, width: { ideal: 1280 }, height: { ideal: 720 } }, audio: false }); }
+  catch (e) { toast('Não foi possível acessar a câmera. Verifique a permissão do navegador.'); ST.cam = null; return null; }
+  if (!ST.camVideo) {
+    const v = document.createElement('video'); v.muted = true; v.playsInline = true; v.autoplay = true;
+    v.style.cssText = 'position:fixed;left:0;bottom:0;width:2px;height:2px;opacity:0;pointer-events:none';
+    document.body.appendChild(v); ST.camVideo = v;
+  }
+  ST.camVideo.srcObject = ST.cam; ST.camVideo.play().catch(() => {});
+  return ST.cam;
+}
+async function stMic() {
+  if (ST.mic) return ST.mic;
+  const id = $('#st-micsel').value;
+  try { ST.mic = await navigator.mediaDevices.getUserMedia({ audio: { deviceId: id ? { exact: id } : undefined, echoCancellation: true, noiseSuppression: true, autoGainControl: true } }); }
+  catch (e) {
+    try { ST.mic = await navigator.mediaDevices.getUserMedia({ audio: true }); }
+    catch (e2) { toast('Não foi possível acessar o microfone. Libere a permissão do microfone no navegador.', false, 7000); ST.mic = null; return null; }
+  }
+  attachMeter(ST.mic); fillMics();
+  return ST.mic;
+}
+function dropMic() { if (ST.mic) ST.mic.getTracks().forEach(t => t.stop()); ST.mic = null; if (ST.meter) { try { ST.meter.src.disconnect(); } catch (e) {} ST.meter = null; } }
+async function openCamPip() {
+  if (!(await stCam())) return;
+  try {
+    if (ST.camVideo.readyState < 1) await new Promise(r => ST.camVideo.addEventListener('loadedmetadata', r, { once: true }));
+    await ST.camVideo.play();
+    await ST.camVideo.requestPictureInPicture();
+    toast('Câmera flutuante aberta. Arraste-a e redimensione onde preferir.');
+  } catch (e) { toast('Toque de novo em “Abrir minha câmera flutuante” para exibi-la.'); }
+}
+async function flipCam() {
+  if (ST.rec) return;
+  ST.facing = ST.facing === 'user' ? 'environment' : 'user';
+  if (ST.cam) { ST.cam.getTracks().forEach(t => t.stop()); ST.cam = null; }
+  await refreshStudioCam();
+}
+async function loadSlides(files) {
+  const out = [];
+  for (const f of files) {
+    const type = f.type || guessMime(f.name);
+    if (type === 'application/pdf') {
+      if (!window.pdfjsLib) { toast('Não foi possível abrir o PDF agora. Verifique a internet.'); continue; }
+      try { const pdf = await pdfjsLib.getDocument({ data: new Uint8Array(await f.arrayBuffer()) }).promise; for (let i = 1; i <= pdf.numPages; i++) out.push({ pdf, num: i }); }
+      catch (e) { toast('Não foi possível abrir “' + f.name + '”.'); }
+    } else if (/^image\//.test(type)) {
+      const img = new Image(); img.src = URL.createObjectURL(f);
+      try { await img.decode(); out.push({ img }); } catch (e) { toast('Imagem não suportada: ' + f.name); }
+    }
+  }
+  if (!out.length) return;
+  ST.slides = out; ST.page = 0; ST.slideEl = null; await renderSlide();
+  $('#o-nav').hidden = out.length < 2;
+  $('#st-pick').textContent = 'Trocar arquivos';
+}
+async function renderSlide() {
+  const s = ST.slides[ST.page]; if (!s) { ST.slideEl = null; return; }
+  $('#st-page').textContent = `${ST.page + 1} / ${ST.slides.length}`;
+  if (s.img) { ST.slideEl = s.img; return; }
+  const page = await s.pdf.getPage(s.num); const v1 = page.getViewport({ scale: 1 });
+  const vp = page.getViewport({ scale: Math.min(1920 / v1.width, 1080 / v1.height) });
+  const c = document.createElement('canvas'); c.width = Math.floor(vp.width); c.height = Math.floor(vp.height);
+  const ctx = c.getContext('2d'); ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, c.width, c.height);
+  await page.render({ canvasContext: ctx, viewport: vp }).promise;
+  if (ST.slides[ST.page] === s) ST.slideEl = c;
+}
+function goSlide(n) {
+  if (!ST.slides.length) return;
+  const k = Math.min(Math.max(0, n), ST.slides.length - 1); if (k === ST.page) return;
+  ST.page = k; renderSlide();
+}
+function startLoop() {
+  stopLoop();
+  // A worker-driven tick keeps frames coming even if the browser throttles timers on this tab.
+  try {
+    const w = new Worker(URL.createObjectURL(new Blob(['setInterval(()=>postMessage(0),33)'], { type: 'text/javascript' })));
+    w.onmessage = drawStudio; ST.loop = { stop: () => w.terminate() };
+  } catch (e) { const t = setInterval(drawStudio, 33); ST.loop = { stop: () => clearInterval(t) }; }
+}
+function stopLoop() { if (ST.loop) ST.loop.stop(); ST.loop = null; }
+function drawStudio() {
+  const cv = $('#st-canvas'), ctx = cv.getContext('2d'), W = cv.width, H = cv.height;
+  ctx.fillStyle = '#0b1311'; ctx.fillRect(0, 0, W, H);
+  const sc = ST.mode === 'screencam', dv = ST.dispVideo;
+  const src = sc ? (ST.display && dv && dv.readyState >= 2 && dv.videoWidth ? dv : null) : ST.slideEl;
+  if (src) drawFit(ctx, src, { x: 0, y: 0, w: W, h: H }, false);
+  else { ctx.fillStyle = '#9fb2ac'; ctx.font = '600 30px Figtree, sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(sc ? 'Clique em Iniciar gravação e escolha a tela, janela ou aba' : 'Escolha um PDF ou imagens para apresentar', W / 2, H / 2); }
+  const v = ST.camVideo;
+  if ((sc || $('#st-withcam').checked) && ST.cam && v && v.readyState >= 2 && v.videoWidth) {
+    const r = Math.round(Math.min(W, H) * 0.164), mg = Math.round(r * 0.22), [cx, cy] = CORNERS[ST.corner];
+    const x = cx ? W - mg - r : mg + r, y = cy ? H - mg - r : mg + r;
+    ctx.save(); ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.clip();
+    ctx.translate(x, y); if (ST.facing === 'user') ctx.scale(-1, 1);
+    const s = Math.max(2 * r / v.videoWidth, 2 * r / v.videoHeight);
+    ctx.drawImage(v, -v.videoWidth * s / 2, -v.videoHeight * s / 2, v.videoWidth * s, v.videoHeight * s);
+    ctx.restore();
+    ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.lineWidth = 5; ctx.strokeStyle = '#fff'; ctx.stroke();
+  }
+}
+function countdown() {
+  return new Promise(res => {
+    const el = $('#st-count'); let n = 3; el.textContent = n; el.hidden = false;
+    const t = setInterval(() => { n--; if (n <= 0) { clearInterval(t); el.hidden = true; res(); } else el.textContent = n; }, 1000);
+  });
+}
+async function startStudioRec() {
+  if (ST.rec) return;
+  const ac = ensureAc(); // must happen right here, inside the click, or the audio engine stays paused
+  const mime = pickMime(); if (mime === null) { toast('Este navegador não permite gravar vídeo.'); return; }
+  const m = ST.mode; let vtrack;
+  if (m === 'screen') {
+    try { ST.display = await navigator.mediaDevices.getDisplayMedia({ video: { frameRate: { ideal: 30 } }, audio: $('#st-sysaudio').checked, systemAudio: 'include' }); }
+    catch (e) { return; }
+    vtrack = ST.display.getVideoTracks()[0];
+    vtrack.onended = () => { if (ST.rec) stopStudioRec(); };
+    const v = $('#st-video'); v.srcObject = ST.display; v.play().catch(() => {}); $('#st-empty').hidden = true;
+  } else if (m === 'screencam') {
+    try { ST.display = await navigator.mediaDevices.getDisplayMedia({ video: { frameRate: { ideal: 30 } }, audio: $('#st-sysaudio').checked, systemAudio: 'include' }); }
+    catch (e) { return; }
+    const dtrack = ST.display.getVideoTracks()[0];
+    dtrack.onended = () => { if (ST.rec) stopStudioRec(); };
+    if (!(await stCam())) toast('Câmera indisponível — a tela será gravada sem o círculo da câmera.', false, 6000);
+    if (!ST.dispVideo) {
+      const d = document.createElement('video'); d.muted = true; d.playsInline = true; d.autoplay = true;
+      d.style.cssText = 'position:fixed;left:0;bottom:0;width:2px;height:2px;opacity:0;pointer-events:none';
+      document.body.appendChild(d); ST.dispVideo = d;
+    }
+    ST.dispVideo.srcObject = ST.display; ST.dispVideo.play().catch(() => {});
+    if (ST.dispVideo.readyState < 1) await new Promise(r => { ST.dispVideo.addEventListener('loadedmetadata', r, { once: true }); setTimeout(r, 3000); });
+    // Record at the shared screen's own proportions (max 1920×1080) so nothing is squeezed.
+    const s = dtrack.getSettings ? dtrack.getSettings() : {};
+    const sw = ST.dispVideo.videoWidth || s.width || 1280, sh = ST.dispVideo.videoHeight || s.height || 720;
+    const k = Math.min(1, 1920 / sw, 1080 / sh), cv = $('#st-canvas');
+    cv.width = Math.max(2, Math.round(sw * k / 2) * 2); cv.height = Math.max(2, Math.round(sh * k / 2) * 2);
+    if (!ST.loop) startLoop();
+    vtrack = cv.captureStream(30).getVideoTracks()[0];
+  } else if (m === 'camera') {
+    if (!(await stCam())) return; vtrack = ST.cam.getVideoTracks()[0];
+  } else {
+    if (!ST.slides.length) { toast('Escolha primeiro um PDF ou imagens.'); return; }
+    vtrack = $('#st-canvas').captureStream(30).getVideoTracks()[0];
+  }
+  if ($('#st-mic').checked) {
+    await stMic();
+    const t = ST.mic && ST.mic.getAudioTracks()[0];
+    if (!t || t.readyState !== 'live') {
+      if (!confirm('O microfone não está disponível, então o vídeo ficaria SEM a sua voz.\n\nLibere o microfone no navegador e tente de novo, ou toque em OK para gravar mesmo assim, sem voz.')) { if (ST.display) { ST.display.getTracks().forEach(x => x.stop()); ST.display = null; } return; }
+    }
+  }
+  const auds = [...(ST.display ? ST.display.getAudioTracks() : []), ...($('#st-mic').checked && ST.mic ? ST.mic.getAudioTracks() : [])].filter(t => t.readyState === 'live');
+  let atrack = null;
+  if (auds.length === 1) atrack = auds[0];
+  else if (auds.length > 1 && ac) {
+    if (ac.state === 'suspended') { try { await ac.resume(); } catch (e) {} }
+    const dest = ac.createMediaStreamDestination();
+    ST.mix = auds.map(t => { const s = ac.createMediaStreamSource(new MediaStream([t])); s.connect(dest); return s; });
+    atrack = dest.stream.getAudioTracks()[0];
+  } else if (auds.length > 1) atrack = auds[auds.length - 1]; // no audio engine: keep the microphone
+  $('#st-start').disabled = true; $('#st-result').hidden = true;
+  document.querySelectorAll('input[name="st-mode"]').forEach(x => x.disabled = true);
+  await countdown();
+  const stream = new MediaStream(atrack ? [vtrack, atrack] : [vtrack]);
+  let r;
+  try { r = new MediaRecorder(stream, mime ? { mimeType: mime, videoBitsPerSecond: (m === 'screen' || m === 'screencam') ? 5000000 : 3000000 } : undefined); }
+  catch (e) { r = new MediaRecorder(stream); }
+  const R = { r, chunks: [], mime: r.mimeType || mime || 'video/webm', t0: Date.now(), pausedAt: 0, pausedTotal: 0, hasAudio: !!atrack, micOn: $('#st-mic').checked && !!ST.mic, maxLevel: 0 };
+  ST.rec = R;
+  r.ondataavailable = e => { if (e.data && e.data.size) R.chunks.push(e.data); };
+  r.start(1000);
+  R.tick = setInterval(updateStudioTime, 500); updateStudioTime();
+  $('#st-start').hidden = true; $('#st-start').disabled = false; $('#st-recctl').hidden = false; $('#st-recbadge').hidden = false;
+  $('#st-pause').hidden = typeof r.pause !== 'function'; $('#st-flip').disabled = true; $('#st-micsel').disabled = true;
+  try { if (navigator.wakeLock) ST.wake = await navigator.wakeLock.request('screen'); } catch (e) {}
+}
+function updateStudioTime() {
+  const R = ST.rec; if (!R) return;
+  const lv = ST.mic ? readLevel() : 0; if (lv > R.maxLevel) R.maxLevel = lv; // also sampled while the tab is in the background
+  const s = Math.max(0, Math.floor(((R.pausedAt || Date.now()) - R.t0 - R.pausedTotal) / 1000));
+  $('#st-time').textContent = `${String(Math.floor(s / 60)).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}`;
+}
+function togglePause() {
+  const R = ST.rec; if (!R) return;
+  if (R.r.state === 'recording') { R.r.pause(); R.pausedAt = Date.now(); $('#st-pause').textContent = 'Continuar'; $('#st-recbadge').classList.add('paused'); }
+  else if (R.r.state === 'paused') { R.r.resume(); R.pausedTotal += Date.now() - R.pausedAt; R.pausedAt = 0; $('#st-pause').textContent = 'Pausar'; $('#st-recbadge').classList.remove('paused'); }
+  updateStudioTime();
+}
+function stopStudioRec() {
+  const R = ST.rec; if (!R) return Promise.resolve();
+  if (R.stopping) return R.stopping;
+  R.stopping = new Promise(res => {
+    R.r.onstop = () => {
+      clearInterval(R.tick); ST.rec = null;
+      const type = R.mime.split(';')[0] || 'video/webm', ext = /mp4/.test(type) ? 'mp4' : 'webm';
+      const blob = new Blob(R.chunks, { type }), name = `tutorial_${stampNow(new Date(R.t0))}.${ext}`;
+      ST.blob = blob; ST.name = name;
+      saveBlob(blob, name);
+      const out = $('#st-out'); if (out.dataset.url) URL.revokeObjectURL(out.dataset.url);
+      out.dataset.url = URL.createObjectURL(blob); out.src = out.dataset.url;
+      $('#st-outname').textContent = `${name} · ${(blob.size / 1048576).toFixed(1)} MB`;
+      let canShare = false; try { canShare = !!(navigator.canShare && navigator.canShare({ files: [new File([blob], name, { type })] })); } catch (e) {}
+      $('#st-share').hidden = !canShare;
+      $('#st-result').hidden = false; $('#st-recctl').hidden = true; $('#st-start').hidden = false;
+      $('#st-recbadge').hidden = true; $('#st-recbadge').classList.remove('paused'); $('#st-pause').textContent = 'Pausar';
+      document.querySelectorAll('input[name="st-mode"]').forEach(x => x.disabled = false); $('#st-flip').disabled = false;
+      if (ST.display) { ST.display.getTracks().forEach(t => t.stop()); ST.display = null; $('#st-video').srcObject = null; $('#st-empty').hidden = ST.mode !== 'screen'; }
+      if (ST.dispVideo) ST.dispVideo.srcObject = null;
+      if (ST.mode === 'screencam') { const cv = $('#st-canvas'); cv.width = 1280; cv.height = 720; }
+      if (ST.mix) { ST.mix.forEach(s => { try { s.disconnect(); } catch (e) {} }); ST.mix = null; }
+      $('#st-micsel').disabled = false;
+      if (ST.wake) { ST.wake.release().catch(() => {}); ST.wake = null; }
+      if (document.pictureInPictureElement) document.exitPictureInPicture().catch(() => {});
+      if (!R.hasAudio) toast('Atenção: este vídeo foi gravado SEM áudio — o microfone estava desligado ou bloqueado.', false, 10000);
+      else if (R.micOn && R.maxLevel < 0.02) toast('Atenção: o microfone não captou nenhum som durante a gravação. Confira se escolheu o microfone certo (lista abaixo da barra de nível) e se ele não está no mudo.', false, 12000);
+      else toast(IS_TOUCH ? 'Vídeo pronto, com áudio! Se o aparelho pedir confirmação, toque em Baixar — ou use “Salvar no aparelho”.' : 'Vídeo salvo na pasta Downloads: ' + name, true, 8000);
+      res();
+    };
+    try { if (R.r.state === 'paused') R.r.resume(); } catch (e) {}
+    R.r.stop();
+  });
+  return R.stopping;
+}
+
+/* ------------ util ------------ */
+async function copyText(text, ok) {
+  try { await navigator.clipboard.writeText(text); toast(ok); }
+  catch (e) { const t = document.createElement('textarea'); t.value = text; document.body.appendChild(t); t.select(); try { document.execCommand('copy'); toast(ok); } catch (e2) { prompt('Copie o link:', text); } t.remove(); }
+}
+
+/* ------------ boot ------------ */
+if (window.pdfjsLib) pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.worker.min.js';
+if (!window.Peer) { document.body.innerHTML = '<div class="center"><div class="card"><h1>Sem conexão</h1><p class="muted" style="margin-top:8px">Não foi possível carregar a plataforma. Verifique sua internet e recarregue a página.</p></div></div>'; return; }
+if (!navigator.mediaDevices || !window.RTCPeerConnection) { toast('Seu navegador não suporta videochamada. Use Chrome, Safari, Edge ou Firefox atualizados.', false, 10000); }
+// The bare site address is closed: only the doctor's own browser (already set up) or the
+// private panel address (?painel) opens the panel. Patients and guests enter only via their link.
+if (ROLE === 'doctor') {
+  // Any click, tap or key anywhere (lock screen included) enables the arrival sound — independent of the PIN.
+  ['pointerdown', 'keydown', 'touchstart'].forEach(ev => addEventListener(ev, unlockAudio, { capture: true, passive: true }));
+  initLock();
+  const xfer = (location.hash.match(/[#&]t=([\w-]+)/) || [])[1];
+  const secInv = (location.hash.match(/[#&]s=([\w-]+)/) || [])[1];
+  if (secInv) openLock('sec-setup', secInv);                     // secretary access link sent by the doctor
+  else if (xfer) openLock('import', xfer);                     // transfer link from another device
+  else if (qs.has('secretaria') && store.get(SECV, null)) openLock('sec-unlock');
+  else if (store.get(VAULT, null)) {                             // this device already has the room (encrypted)
+    openLock('unlock');
+    const room = store.get('tm_room', null);
+    if (room && room.id) { roomInfo = room; ensureDoctorPeer(room.id); startArrivalFeed(room.w); } // room online right away; names stay hidden until the PIN
+  }
+  else if (store.get(SECV, null)) openLock('sec-unlock');        // secretary device
+  else if (store.get('tm_cfg', null)) openLock('create');        // room from an older version: protect it with a PIN now
+  else if (qs.has('painel') || EMBEDDED) initDoctor();           // first-time setup
+  else show('#s-landing');
+} else initParticipant();
+})();
+</script>
+</body>
+</html>
