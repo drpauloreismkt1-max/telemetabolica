@@ -11,16 +11,20 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: Enviar para o VPS (HostGator) por FTP
-        uses: SamKirkland/FTP-Deploy-Action@v4.3.5
-        with:
-          server: ${{ secrets.FTP_SERVER }}
-          username: ${{ secrets.FTP_USERNAME }}
-          password: ${{ secrets.FTP_PASSWORD }}
-          protocol: ftps
-          security: loose
-          server-dir: ${{ secrets.FTP_DIR || 'public_html/' }}
-          exclude: |
-            **/.git*
-            **/.git*/**
-            README.md
+      - name: Instalar lftp
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq lftp
+
+      - name: Enviar para o VPS (HostGator) por SFTP
+        env:
+          HOST: ${{ secrets.FTP_SERVER }}
+          USER: ${{ secrets.FTP_USERNAME }}
+          PASS: ${{ secrets.FTP_PASSWORD }}
+          PORT: ${{ secrets.FTP_PORT || '22022' }}
+          DIR: ${{ secrets.FTP_DIR || 'public_html/' }}
+        run: |
+          lftp -c "
+            set sftp:auto-confirm yes;
+            set net:timeout 20; set net:max-retries 2; set net:reconnect-interval-base 5;
+            open -u \"$USER\",\"$PASS\" -p $PORT sftp://$HOST;
+            mirror -R --verbose --no-perms --exclude-glob .git* --exclude-glob .github/ --exclude-glob README.md ./ \"$DIR\"
+          "
