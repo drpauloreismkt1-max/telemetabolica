@@ -34,5 +34,6 @@ jobs:
             rm -r -f \"$DIR.git\";
             rm -r -f \"$DIR.github\";
             rm -f \"${DIR}README.md\";
-            mirror -R --verbose --no-perms site/ \"$DIR\"
+            mirror -R --verbose --no-perms site/ \"$DIR\";
+            cls -a -l \"$DIR\"
           "
